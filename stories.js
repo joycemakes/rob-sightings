@@ -49,13 +49,6 @@ const stories = [
     'Landlord Rob examines a comically large bunch of keys.',
   ],
   [
-    'boxes',
-    'Leeds',
-    'The bottle collection',
-    'Rob moved out of a student room in Leeds but kept paying rent. The room continued to serve an important function. It housed his collection of bottles.',
-    'Rob shows off a wardrobe of bottles in a nearly empty room.',
-  ],
-  [
     'truth',
     'Australia',
     'Too lazy to lie',
@@ -97,7 +90,6 @@ const context = {
   Exeter: '30 April 2026',
   Croydon: 'Landlord duties',
   Woking: '2016',
-  Leeds: 'Student accommodation',
   Australia: 'The shower incident',
   USA: 'New Jersey',
   'At school': 'Staff file',

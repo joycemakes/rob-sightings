@@ -67,7 +67,6 @@ function hook(el, getPlace) {
   el.addEventListener('click', () => openStory(byPlace(getPlace())[0]))
 }
 const pins = [
-  ['Leeds', 383, 248],
   ['Derby', 389, 343],
   ['Exeter', 212, 581],
   ['Woking', 468, 517],
@@ -172,7 +171,6 @@ function renderMap() {
     let dx = 0,
       dy = 0
     const gap = Math.max(0, step - 20 * scale)
-    if (p.place === 'Leeds') dy = -Math.max(0, 2.02 * size - 95 * scale + 6)
     if (p.place === 'London') {
       dy = -Math.max(0, 1.15 * size - 6 * scale) - (narrow ? 3 : 0)
       dx = narrow ? 7 : 6
