@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#a5deef" />
+    <meta
+      name="description"
+      content="Follow Rob and his blue jumper around England in illustrated comic sightings."
+    />
+    <title>Rob Sightings</title>
+    <link rel="icon" href="assets/binoculars.svg" type="image/svg+xml" />
+
+    <link rel="preload" href="assets/england.svg" as="image" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="stories.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="sprites" aria-hidden="true">
+      <defs>
+        <symbol id="map" viewBox="0 0 24 24">
+          <path d="M2 5l7-3 7 3 6-3v17l-6 3-7-3-7 3zM9 2v17M16 5v17" />
+        </symbol>
+        <symbol id="grid" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </symbol>
+        <symbol id="info" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9.5" />
+          <path d="M12 11v5.5M12 7.5v.2" stroke-width="2.6" />
+        </symbol>
+        <symbol id="pin" viewBox="0 0 24 24">
+          <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z" />
+          <circle cx="12" cy="10" r="2.8" />
+        </symbol>
+        <symbol id="eye" viewBox="0 0 24 24">
+          <path d="M1.5 12Q5 4.5 12 4.5T22.5 12Q19 19.5 12 19.5T1.5 12Z" />
+          <circle cx="12" cy="12" r="3.4" />
+        </symbol>
+        <symbol id="shuffle" viewBox="0 0 24 24">
+          <path
+            d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4.5-3M14 9q2.5-3 4-3h3m-3 3 3-3-3-3"
+          />
+        </symbol>
+        <symbol id="centre" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="7.5" />
+          <circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none" />
+          <path d="M2 12h3m14 0h3M12 2v3m0 14v3" />
+        </symbol>
+        <symbol id="plus" viewBox="0 0 24 24"><path d="M4.5 12h15M12 4.5v15" /></symbol>
+        <symbol id="minus" viewBox="0 0 24 24"><path d="M4.5 12h15" /></symbol>
+        <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" /></symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6" /></symbol>
+        <symbol id="pointer" viewBox="0 0 24 24">
+          <path d="M5 5l15 5-6 3 4 6-3 2-4-6-3 5Z" fill="#edf5ff" />
+          <path d="M2 2 1 1m8 1 1-1M2 9l-1 1" />
+        </symbol>
+        <symbol id="spark" viewBox="0 0 37 34">
+          <path d="M4 17 9 4M12 22l15-10m-12 18 14-1" stroke="#ffae17" stroke-width="5" />
+        </symbol>
+        <symbol id="birds" viewBox="0 0 82 44">
+          <path
+            d="M5 26q11-2 18 8 2-10 13-13M45 7q10-1 15 6 4-8 13-8"
+            stroke="#478fb0"
+            stroke-width="3.6"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <header>
+      <a class="brand" href="#map" aria-label="Rob Sightings home"
+        ><img src="assets/binoculars.svg" alt="" width="64" height="55" />
+        <h1>Rob <span>Sightings</span></h1></a
+      >
+      <nav aria-label="Explore">
+        <a class="tab" href="#map" id="map-tab"
+          ><svg class="icon"><use href="#map" /></svg>Map</a
+        >
+        <a class="tab" href="#all" id="all-tab"
+          ><svg class="icon"><use href="#grid" /></svg><span>All sightings</span><b id="total"></b
+        ></a>
+        <button class="square" id="about" aria-label="About Rob Sightings" title="About Rob Sightings">
+          <svg class="icon"><use href="#info" /></svg>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section id="atlas" aria-label="Illustrated map of England">
+        <div
+          id="viewport"
+          tabindex="0"
+          role="group"
+          aria-label="Map of England. Drag to move or use the arrow keys. Use plus and minus to zoom."
+        >
+          <div id="geography" aria-hidden="true">
+            <img
+              draggable="false"
+              id="land"
+              src="assets/england.svg"
+              width="1840"
+              height="1570"
+              alt=""
+            />
+            <span class="country" style="left: 201px; top: 437px">Wales</span>
+            <span class="country" style="left: 220px; top: 50px">Scotland</span>
+            <span class="country england" style="left: 403px; top: 410px">England</span>
+            <span class="sea" style="left: 603px; top: 193px">North Sea</span>
+            <span class="sea" style="left: 127px; top: 253px">Irish Sea</span>
+            <span class="sea channel" style="left: 448px; top: 629px">English Channel</span>
+            <svg class="birds" style="left: 527px; top: 91px"><use href="#birds" /></svg>
+            <svg class="birds" style="left: 69px; top: 493px"><use href="#birds" /></svg>
+            <svg class="birds" style="left: 723px; top: 353px"><use href="#birds" /></svg>
+            <img class="boat" style="left: 655px; top: 218px" src="assets/boat.svg" alt="" />
+            <img class="boat small" style="left: 43px; top: 195px" src="assets/boat.svg" alt="" />
+            <img class="boat tiny" style="left: 320px; top: 599px" src="assets/boat.svg" alt="" />
+          </div>
+          <div id="places"></div>
+        </div>
+        <aside class="profile" aria-label="Meet Rob">
+          <div class="profile-top">
+            <img
+              class="portrait"
+              src="assets/hero.webp"
+              width="1080"
+              height="720"
+              alt="A cartoon Rob with his arms folded over his blue jumper."
+            />
+          </div>
+          <div class="profile-copy">
+            <h2>
+              Meet Rob<svg class="icon flourish"><use href="#spark" /></svg>
+            </h2>
+            <p>A man in a blue jumper who’ll go to extraordinary lengths to avoid a bit of effort.</p>
+            <div class="totals">
+              <span
+                ><svg class="icon"><use href="#eye" /></svg><span id="total-text"></span></span
+              ><i></i
+              ><span
+                ><svg class="icon"><use href="#pin" /></svg>8 places</span
+              >
+            </div>
+            <button class="random primary">
+              <svg class="icon"><use href="#shuffle" /></svg>Random sighting
+            </button>
+          </div>
+          <div id="preview" hidden></div>
+        </aside>
+        <aside id="inset" aria-label="Overseas sightings">
+          <button id="abroad"><img alt="" width="130" height="105" /><span></span></button>
+          <button class="flip" id="swap" title="Switch country" aria-label="Switch country">
+            <svg class="icon"><use href="#arrow" /></svg>
+          </button>
+        </aside>
+        <div class="hint">
+          <svg class="icon"><use href="#pointer" /></svg
+          ><span>Hover to preview or click a pin to explore</span><span>Tap a pin to explore</span>
+        </div>
+        <div class="tools" aria-label="Map controls">
+          <div>
+            <button class="square" aria-label="Zoom in" title="Zoom in" id="zoom-in">
+              <svg class="icon"><use href="#plus" /></svg></button
+            ><button class="square" aria-label="Zoom out" title="Zoom out" id="zoom-out">
+              <svg class="icon"><use href="#minus" /></svg>
+            </button>
+          </div>
+          <button id="reset" class="square" title="Reset map" aria-label="Reset map">
+            <svg class="icon"><use href="#centre" /></svg>
+          </button>
+        </div>
+      </section>
+      <section id="gallery" hidden aria-labelledby="collection">
+        <div class="titlebar">
+          <h2 id="collection">All sightings</h2>
+          <button class="random primary">
+            <svg class="icon"><use href="#shuffle" /></svg>Random sighting
+          </button>
+        </div>
+        <div id="filters" role="group" aria-label="Filter by place"></div>
+        <div id="stories"></div>
+      </section>
+    </main>
+    <dialog id="reader" aria-labelledby="story-title">
+      <button class="square exit" aria-label="Close sighting" autofocus>
+        <svg class="icon"><use href="#close" /></svg>
+      </button>
+      <div id="page" aria-live="polite"></div>
+      <footer>
+        <button id="prev" class="square direction" aria-label="Previous sighting">
+          <svg class="icon"><use href="#arrow" /></svg>
+        </button>
+        <div id="counter"></div>
+        <button id="next" class="square direction" aria-label="Next sighting">
+          <svg class="icon"><use href="#arrow" /></svg>
+        </button>
+      </footer>
+    </dialog>
+    <dialog id="guide" aria-labelledby="about-title">
+      <button class="square exit" aria-label="Close about" autofocus>
+        <svg class="icon"><use href="#close" /></svg>
+      </button>
+      <img src="assets/binoculars.svg" width="65" alt="" />
+      <h2 id="about-title">Rob Sightings</h2>
+      <p>
+        Rob spent ten years in Exeter and has been in Derby for six months. He visits Woking periodically
+        and has landlord duties in Croydon.
+      </p>
+      <p>
+        Pick a pin to open a story. Use the arrows to browse or choose <strong>All sightings</strong> to
+        explore by place.
+      </p>
+      <p>
+        The map records past sightings. The pins give the general location of each incident. Use the
+        arrow on the small map to switch countries.
+      </p>
+      <small
+        >Map adapted from
+        <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>.
+        Illustrations created with AI.</small
+      >
+    </dialog>
+    <noscript>Please enable JavaScript to explore the illustrated sightings.</noscript>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="295" height="213" fill="none" stroke-linecap="round">
+<defs>
+<path id="w" stroke="#e4faff" stroke-width="2.6" d="M0 0q5 5 10 0t10 0t10 0"/>
+<path id="s" stroke="#5ebce6" stroke-width="2" d="M0 0q4 4 8 0t8 0t8 0"/>
+</defs>
+<g opacity=".6"><use href="#w" x="21" y="28"/><use href="#w" x="188" y="115"/><use href="#w" transform="translate(114 185) scale(.68)"/><use href="#w" transform="translate(185 55) scale(.59)"/></g>
+<g opacity=".38"><use href="#s" x="84" y="104"/><use href="#s" x="248" y="27"/><use href="#s" transform="translate(40 150) scale(.7)"/><use href="#s" x="232" y="184"/></g></svg>
