@@ -11,13 +11,10 @@ const reader = $('#reader'),
 const byPlace = (place) => stories.filter((s) => s.place === place)
 const places = [...new Set(stories.map((s) => s.place))]
 const mobile = matchMedia('(max-width:800px), (max-width:960px) and (orientation:portrait)')
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x))
 const point = (place, extra = '') =>
-  '<div class="place-line">' +
-  icon('pin') +
-  place +
-  (extra ? '<small>' + extra + '</small>' : '') +
-  '</div>'
+  '<div class="place-line">' + icon('pin') + place + (extra ? '<small>' + extra + '</small>' : '') + '</div>'
 const attr = (value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
 $('#total').textContent = stories.length
 $('#total-text').textContent = stories.length + ' sightings'
@@ -29,7 +26,8 @@ let basePage = 'map',
   previewing
 const preview = $('#preview')
 function peek(place) {
-  if (mobile.matches || reader.open || guide.open || mapArea.hidden) return
+  if (mapArea.classList.contains('overview') || mobile.matches || reader.open || guide.open || mapArea.hidden)
+    return
   const list = byPlace(place),
     s = list[0]
   if (!s) return
@@ -68,13 +66,20 @@ function hook(el, getPlace) {
 }
 const pins = [
   ['Derby', 389, 343],
+  ['Manchester', 323, 282],
+  ['Devon', 168, 540],
   ['Exeter', 212, 581],
   ['Woking', 468, 517],
+  ['Heathrow', 477, 500],
   ['London', 505, 497],
   ['Croydon', 507, 511],
-].map(([place, x, y]) => {
+  ['England', 354, 337, true],
+  ['USA', -5850, 1700, true],
+  ['Australia', 12030, 7170, true],
+].map(([place, x, y, global = false], index) => {
   const node = document.createElement('div')
   node.className = 'marker'
+  node.style.setProperty('--order', index)
   const entries = byPlace(place)
   node.innerHTML =
     '<svg class="lead" aria-hidden="true"><line stroke="#38557a" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 5"/><circle r="3.6" stroke="white" stroke-width="1.6" fill="#355479"/></svg>' +
@@ -88,8 +93,71 @@ const pins = [
     '</span></button>'
   $('#places').append(node)
   const btn = node.querySelector('button')
-  hook(btn, () => place)
-  return { place, x, y, node, lead: node.querySelector('.lead'), line: node.querySelector('line') }
+  if (place === 'Heathrow') node.classList.add('child')
+  if (place === 'England') {
+    btn.setAttribute('aria-label', 'Return to England')
+    btn.onclick = () => changeZoom(0)
+  } else hook(btn, () => place)
+  return { global, place, x, y, node, lead: node.querySelector('.lead'), line: node.querySelector('line') }
+})
+
+$('#place-count').textContent = pins.length - 1 + ' places'
+hook($('#flight-pin'), () => 'Heathrow')
+const layers = [
+  { img: $('#britain'), left: -1900, top: -1100, width: 4500, height: 2900 },
+  { img: $('#europe'), left: -6200, top: -3010, width: 13400, height: 9600 },
+  { img: $('#world'), left: -14964, top: -3011.2, width: 30960, height: 15490 },
+]
+function drawLand(x, y, w, h, scale) {
+  const best =
+    layers.find(
+      ({ left, top, width, height }) =>
+        x + left * scale <= 0 &&
+        y + top * scale <= 0 &&
+        x + (left + width) * scale >= w &&
+        y + (top + height) * scale >= h,
+    ) || layers.at(-1)
+  for (const layer of layers) layer.img.hidden = layer !== best || !layer.img.naturalWidth
+  const { img, left, top, width, height } = best
+  if (img.naturalWidth)
+    img.style.transform =
+      'translate(' +
+      (x + left * scale) +
+      'px,' +
+      (y + top * scale) +
+      'px) scale(' +
+      (width * scale) / img.naturalWidth +
+      ',' +
+      (height * scale) / img.naturalHeight +
+      ')'
+  const route = $('#airway')
+  route.hidden = zoom > worldZoom * 2
+  if (!route.hidden) {
+    route.style.left = x - 5850 * scale + 'px'
+    route.style.top = y - 1100 * scale + 'px'
+    route.style.width = 6327 * scale + 'px'
+    route.style.height = 2800 * scale + 'px'
+  }
+}
+for (const { img } of layers)
+  img.addEventListener('load', () => {
+    if (!mapArea.hidden) renderMap()
+  })
+const regions = [
+  ['North America', -8750, 500],
+  ['South America', -4570, 6600],
+  ['Africa', 2200, 4870],
+  ['Asia', 8350, 1420],
+  ['Antarctica', 550, 11700],
+  ['Atlantic Ocean', -2850, 3810, true],
+  ['Indian Ocean', 7420, 6820, true],
+  ['Pacific Ocean', -11400, 5880, true],
+].map(([title, x, y, sea]) => {
+  const label = document.createElement('span')
+  label.textContent = title
+  if (sea) label.classList.add('ocean')
+  $('#world-labels').append(label)
+  return { label, x, y }
 })
 let country = 'Australia'
 function updateInset() {
@@ -102,6 +170,14 @@ $('#swap').onclick = () => {
   unpeek()
   country = country === 'Australia' ? 'USA' : 'Australia'
   updateInset()
+  if (!reducedMotion.matches)
+    $('#abroad img').animate(
+      [
+        { transform: 'translateX(15%) rotate(5deg)', opacity: 0.3 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: 290, easing: 'ease-out' },
+    )
 }
 updateInset()
 hook($('#abroad'), () => country)
@@ -112,9 +188,11 @@ let scale = 1,
   centreX,
   centreY,
   size,
-  fit
+  fit,
+  worldZoom = 0.035
 function layout() {
   if (mapArea.hidden) return
+  stopZoom()
   const w = viewport.clientWidth,
     h = viewport.clientHeight,
     compact = mobile.matches
@@ -154,23 +232,61 @@ function layout() {
         14,
     )
   }
+
+  const wasWorld = zoom === worldZoom
+  worldZoom = Math.min((w - 26) / 30960, (h - 38) / 15490) / fit
+  zoom = wasWorld ? worldZoom : Math.max(worldZoom, zoom)
   renderMap()
 }
 function renderMap() {
+  const w = viewport.clientWidth,
+    h = viewport.clientHeight
   scale = fit * zoom
-  shiftX = clamp(shiftX, -scale * 467, scale * 467)
-  shiftY = clamp(shiftY, -scale * 404, scale * 404)
-  let x = centreX - 354 * scale + shiftX,
-    y = centreY - 337 * scale + shiftY
+  const overview = zoom < 0.8
+  const blend = clamp((1 - zoom) / 0.44, 0, 1)
+  const focus = clamp((worldZoom * 3 - zoom) / (worldZoom * 2), 0, 1)
+  shiftX = clamp(shiftX, -w * 0.78, w * 0.78)
+  shiftY = clamp(shiftY, -h * 0.78, h * 0.78)
+  const x = centreX + (w / 2 - centreX) * blend - (354 + 162 * focus) * scale + shiftX
+  const y = centreY + (h / 2 - centreY) * blend - (337 + 4396.8 * focus) * scale + shiftY
+  mapArea.classList.toggle('overview', overview)
+  mapArea.classList.toggle('full-world', zoom <= worldZoom * 1.14)
+  drawLand(x, y, w, h, scale)
+  $('#geography').style.opacity = clamp((zoom - 0.16) / 0.5, 0, 1)
   $('#geography').style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')'
-  $('#places').style.setProperty('--size', size + 'px')
-  const narrow = viewport.clientWidth < 580
+  const worldButton = $('#world-view')
+  worldButton.title = overview ? 'Return to England' : 'Show the world'
+  worldButton.setAttribute('aria-label', worldButton.title)
+  worldButton.setAttribute('aria-pressed', String(overview))
+  $('#world-labels').hidden = zoom > worldZoom * 4 || w < 665
+  if (!$('#world-labels').hidden)
+    for (const { label, x: lx, y: ly } of regions) {
+      label.style.left = x + lx * scale + 'px'
+      label.style.top = y + ly * scale + 'px'
+    }
+  $('#places').style.setProperty('--size', (overview ? clamp(w / 26, 32, 51) : size) + 'px')
+  const narrow = w < 580
   const step = Math.max(size * 1.48, 61)
   for (const p of pins) {
-    // The tips are offset at small scales so the three nearby labels stay distinct.
+    p.node.hidden = p.global !== overview
+    if (p.node.hidden) continue
     let dx = 0,
       dy = 0
     const gap = Math.max(0, step - 20 * scale)
+    const lift = Math.max(0, 2.43 * size + (narrow ? 36 : 32) - 163 * scale)
+    if (p.place === 'Derby') dy = -lift
+    if (p.place === 'Manchester') {
+      dx = -Math.max(size * 0.92, 95 - 66 * scale)
+      dy = -size * 0.55 - lift
+    }
+    if (p.place === 'Devon') {
+      dx = -Math.max(size * 0.82, 58 - 44 * scale)
+      dy = -size * 1.05
+    }
+    if (p.place === 'Heathrow') {
+      dx = -Math.max(0, Math.max(size * 1.97, 78) - 28 * scale)
+      dy = -Math.max(0, 1.24 * size - 6 * scale) - (narrow ? 3 : 0)
+    }
     if (p.place === 'London') {
       dy = -Math.max(0, 1.15 * size - 6 * scale) - (narrow ? 3 : 0)
       dx = narrow ? 7 : 6
@@ -185,6 +301,7 @@ function renderMap() {
     }
     const px = x + p.x * scale + dx,
       py = y + p.y * scale + dy
+    p.node.querySelector('button').tabIndex = px < 0 || px > w || py < 0 || py > h ? -1 : 0
     p.node.style.left = px + 'px'
     p.node.style.top = py + 'px'
     p.lead.style.display = Math.abs(dx) + Math.abs(dy) > 11 ? 'block' : 'none'
@@ -194,33 +311,71 @@ function renderMap() {
     p.lead.lastChild.setAttribute('cy', -dy)
   }
   $('#zoom-in').disabled = zoom >= 3.5
-  $('#zoom-out').disabled = zoom <= 0.8
+  $('#zoom-out').disabled = zoom <= worldZoom + 1e-7
 }
 function zoomTo(value, x = centreX, y = centreY) {
+  stopZoom()
   const old = zoom
-  zoom = clamp(value, 0.8, 3.5)
+  zoom = clamp(value, worldZoom, 3.5)
   shiftX = ((shiftX + centreX - x) * zoom) / old + x - centreX
   shiftY = ((shiftY + centreY - y) * zoom) / old + y - centreY
+  if (zoom < 0.8 || old < 0.8) shiftX = shiftY = 0
   unpeek()
   renderMap()
 }
-function resetMap() {
-  zoom = 1
-  shiftX = shiftY = 0
-  unpeek()
-  layout()
+// Drive land and pin positions from the same frame, even on repeated button presses.
+let frame = 0,
+  zoomTarget = 1
+function stopZoom() {
+  cancelAnimationFrame(frame)
+  frame = 0
 }
-$('#reset').onclick = resetMap
-$('#zoom-in').onclick = () => zoomTo(zoom * 1.28)
-$('#zoom-out').onclick = () => zoomTo(zoom / 1.28)
+function changeZoom(factor) {
+  $('#return-note').hidden = true
+  const from = zoom,
+    x = shiftX,
+    y = shiftY
+  zoomTarget =
+    factor === 'world' ? worldZoom : factor ? clamp((frame ? zoomTarget : zoom) * factor, worldZoom, 3.5) : 1
+  const ratio = factor && zoomTarget >= 0.8 && from >= 0.8 ? zoomTarget / from : 0
+  const duration = Math.min(780, 260 + Math.abs(Math.log(zoomTarget / from)) * 145)
+  const start = performance.now()
+  stopZoom()
+  unpeek()
+  function draw(time) {
+    const progress = reducedMotion.matches ? 1 : clamp((time - start) / duration, 0, 1)
+    const eased = 1 - (1 - progress) ** 3
+    zoom = progress === 1 ? zoomTarget : from * (zoomTarget / from) ** eased
+    shiftX = x * (1 + (ratio - 1) * eased)
+    shiftY = y * (1 + (ratio - 1) * eased)
+    renderMap()
+    frame = progress === 1 ? 0 : requestAnimationFrame(draw)
+  }
+  draw(start)
+}
+let recenterTimer, noteTimer
+function checkBounds() {
+  clearTimeout(recenterTimer)
+  if (pointers.size || frame || mapArea.hidden) return
+  if (Math.hypot(shiftX / viewport.clientWidth, shiftY / viewport.clientHeight) < 0.38) return
+  changeZoom(0)
+  const note = $('#return-note')
+  note.hidden = false
+  clearTimeout(noteTimer)
+  noteTimer = setTimeout(() => {
+    note.hidden = true
+  }, 1850)
+}
+$('#world-view').onclick = () => changeZoom((frame ? zoomTarget : zoom) < 0.8 ? 0 : 'world')
+$('#reset').onclick = () => changeZoom(0)
+$('#zoom-in').onclick = () => changeZoom(zoom < 0.7 ? 1.9 : 1.4)
+$('#zoom-out').onclick = () => changeZoom(zoom < 0.7 ? 0.53 : 0.7)
 viewport.onwheel = (e) => {
   e.preventDefault()
   const rect = viewport.getBoundingClientRect()
-  zoomTo(
-    zoom * Math.exp(-clamp(e.deltaY, -120, 120) * 0.002),
-    e.clientX - rect.left,
-    e.clientY - rect.top,
-  )
+  zoomTo(zoom * Math.exp(-clamp(e.deltaY, -120, 120) * 0.002), e.clientX - rect.left, e.clientY - rect.top)
+  clearTimeout(recenterTimer)
+  recenterTimer = setTimeout(checkBounds, 180)
 }
 const pointers = new Map()
 let lastDrag = null
@@ -238,6 +393,7 @@ function dragPoint() {
 }
 viewport.addEventListener('pointerdown', (e) => {
   if (e.button !== 0 || e.target.closest('button')) return
+  stopZoom()
   viewport.setPointerCapture(e.pointerId)
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
   lastDrag = dragPoint()
@@ -255,18 +411,20 @@ viewport.addEventListener('pointermove', (e) => {
   renderMap()
 })
 function release(e) {
-  pointers.delete(e.pointerId)
+  if (!pointers.delete(e.pointerId)) return
   lastDrag = dragPoint()
-  if (!pointers.size) viewport.classList.remove('drag')
+  if (!pointers.size) {
+    viewport.classList.remove('drag')
+    checkBounds()
+  }
 }
-for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'])
-  viewport.addEventListener(ev, release)
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) viewport.addEventListener(ev, release)
 viewport.addEventListener('keydown', (e) => {
   const commands = {
-    '+': () => zoomTo(zoom * 1.28),
-    '=': () => zoomTo(zoom * 1.28),
-    '-': () => zoomTo(zoom / 1.28),
-    Home: resetMap,
+    '+': () => changeZoom(1.28),
+    '=': () => changeZoom(1.28),
+    '-': () => changeZoom(1 / 1.28),
+    Home: () => changeZoom(0),
     ArrowRight: () => (shiftX -= 50),
     ArrowLeft: () => (shiftX += 50),
     ArrowUp: () => (shiftY += 50),
@@ -274,8 +432,10 @@ viewport.addEventListener('keydown', (e) => {
   }
   if (Object.hasOwn(commands, e.key)) {
     e.preventDefault()
+    if (e.key.startsWith('Arrow')) stopZoom()
     commands[e.key]()
     renderMap()
+    if (e.key.startsWith('Arrow')) checkBounds()
   }
 })
 function drawGallery() {
@@ -322,9 +482,7 @@ $('#stories').onclick = (e) => {
   openStory(stories.find((s) => s.id === a.hash.split('/')[1]))
 }
 function getList() {
-  return basePage === 'all' &&
-    collection.length > 1 &&
-    collection.some((s) => s.id === stories[current]?.id)
+  return basePage === 'all' && collection.length > 1 && collection.some((s) => s.id === stories[current]?.id)
     ? collection
     : stories
 }
@@ -338,7 +496,7 @@ function showStory(s) {
     '" src="' +
     art(s) +
     '"><div class="story-copy">' +
-    point(s.place, context[s.place]) +
+    point(s.place, context[s.id] || context[s.place]) +
     '<h2 id="story-title">' +
     s.title +
     '</h2><p>' +
@@ -358,6 +516,14 @@ function step(delta) {
   const s = list[(index + delta + list.length) % list.length]
   history.replaceState(history.state, '', '#sighting/' + s.id)
   showStory(s)
+  if (!reducedMotion.matches)
+    $('#page').animate(
+      [
+        { transform: 'translateX(' + delta * 15 + 'px)', opacity: 0.5 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: 180, easing: 'ease-out' },
+    )
 }
 function closeStory() {
   if (history.state?.internal) {

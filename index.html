@@ -11,10 +11,11 @@
     <title>Rob Sightings</title>
     <link rel="icon" href="assets/binoculars.svg" type="image/svg+xml" />
 
-    <link rel="preload" href="assets/england.svg" as="image" />
-    <link rel="stylesheet" href="style.css" />
-    <script src="stories.js?v=2" defer></script>
-    <script src="app.js?v=1.1" defer></script>
+    <link rel="preload" href="assets/england.svg?v=2" as="image" />
+    <link rel="stylesheet" href="style.css?v=2" />
+    <script src="stories.js?v=3" defer></script>
+    <script src="sounds.js" defer></script>
+    <script src="app.js?v=2" defer></script>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" class="sprites" aria-hidden="true">
@@ -28,9 +29,17 @@
           <rect x="3" y="14" width="7" height="7" rx="1.5" />
           <rect x="14" y="14" width="7" height="7" rx="1.5" />
         </symbol>
+        <symbol id="globe" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9.5" />
+          <ellipse cx="12" cy="12" rx="4.4" ry="9.5" />
+          <path d="M2.5 12h19" />
+        </symbol>
         <symbol id="info" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="9.5" />
           <path d="M12 11v5.5M12 7.5v.2" stroke-width="2.6" />
+        </symbol>
+        <symbol id="speaker" viewBox="0 0 24 24">
+          <path d="M3 9h4l5-4v14l-5-4H3Z" />
         </symbol>
         <symbol id="pin" viewBox="0 0 24 24">
           <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z" />
@@ -41,9 +50,7 @@
           <circle cx="12" cy="12" r="3.4" />
         </symbol>
         <symbol id="shuffle" viewBox="0 0 24 24">
-          <path
-            d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4.5-3M14 9q2.5-3 4-3h3m-3 3 3-3-3-3"
-          />
+          <path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4.5-3M14 9q2.5-3 4-3h3m-3 3 3-3-3-3" />
         </symbol>
         <symbol id="centre" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="7.5" />
@@ -62,11 +69,7 @@
           <path d="M4 17 9 4M12 22l15-10m-12 18 14-1" stroke="#ffae17" stroke-width="5" />
         </symbol>
         <symbol id="birds" viewBox="0 0 82 44">
-          <path
-            d="M5 26q11-2 18 8 2-10 13-13M45 7q10-1 15 6 4-8 13-8"
-            stroke="#478fb0"
-            stroke-width="3.6"
-          />
+          <path d="M5 26q11-2 18 8 2-10 13-13M45 7q10-1 15 6 4-8 13-8" stroke="#478fb0" stroke-width="3.6" />
         </symbol>
       </defs>
     </svg>
@@ -80,33 +83,87 @@
           ><svg class="icon"><use href="#map" /></svg>Map</a
         >
         <a class="tab" href="#all" id="all-tab"
-          ><svg class="icon"><use href="#grid" /></svg><span>All sightings</span><b id="total"></b
+          ><svg class="icon"><use href="#grid" /></svg><span><span class="all-word">All </span>sightings</span
+          ><b id="total"></b
         ></a>
+        <button
+          class="square"
+          id="sounds"
+          aria-label="Sound effects"
+          aria-pressed="true"
+          title="Mute sounds"
+          hidden
+        >
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+            <use href="#speaker" />
+            <path class="waves" d="M16 8.5a5.5 5.5 0 0 1 0 7M19 5.5a10 10 0 0 1 0 13" />
+            <path class="muted" d="M16 9.5l5 5m0-5-5 5" />
+          </svg>
+        </button>
         <button class="square" id="about" aria-label="About Rob Sightings" title="About Rob Sightings">
           <svg class="icon"><use href="#info" /></svg>
         </button>
       </nav>
     </header>
     <main>
-      <section id="atlas" aria-label="Illustrated map of England">
+      <section id="atlas" aria-label="Illustrated world map centred on England">
         <div
           id="viewport"
           tabindex="0"
           role="group"
-          aria-label="Map of England. Drag to move or use the arrow keys. Use plus and minus to zoom."
+          aria-label="World map centred on England. Drag to move or use the arrow keys. Use plus and minus to zoom."
         >
+          <img class="basemap" id="britain" src="assets/britain.webp" alt="" draggable="false" />
+          <img
+            class="basemap"
+            id="europe"
+            src="assets/europe.webp"
+            alt=""
+            draggable="false"
+            fetchpriority="low"
+            hidden
+          />
+          <img
+            class="basemap"
+            id="world"
+            src="assets/world.webp"
+            alt=""
+            draggable="false"
+            fetchpriority="low"
+            hidden
+          />
           <div id="geography" aria-hidden="true">
-            <img
-              draggable="false"
-              id="land"
-              src="assets/england.svg"
-              width="1840"
-              height="1570"
-              alt=""
-            />
+            <img draggable="false" id="land" src="assets/england.svg?v=2" width="1840" height="1570" alt="" />
+            <svg
+              id="sails"
+              viewBox="-26 -26 52 52"
+              width="49.92"
+              height="49.92"
+              fill="none"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <g transform="rotate(0)">
+                <path d="M0 0V-24" stroke="#815839" stroke-width="1.7" />
+                <path d="M1-23h5v16H1Z" fill="#fffaec" stroke="#b88e58" stroke-width=".9" />
+              </g>
+              <g transform="rotate(90)">
+                <path d="M0 0V-24" stroke="#815839" stroke-width="1.7" />
+                <path d="M1-23h5v16H1Z" fill="#fffaec" stroke="#b88e58" stroke-width=".9" />
+              </g>
+              <g transform="rotate(180)">
+                <path d="M0 0V-24" stroke="#815839" stroke-width="1.7" />
+                <path d="M1-23h5v16H1Z" fill="#fffaec" stroke="#b88e58" stroke-width=".9" />
+              </g>
+              <g transform="rotate(270)">
+                <path d="M0 0V-24" stroke="#815839" stroke-width="1.7" />
+                <path d="M1-23h5v16H1Z" fill="#fffaec" stroke="#b88e58" stroke-width=".9" />
+              </g>
+              <circle r="3" fill="#825531" />
+            </svg>
             <span class="country" style="left: 201px; top: 437px">Wales</span>
             <span class="country" style="left: 220px; top: 50px">Scotland</span>
-            <span class="country england" style="left: 403px; top: 410px">England</span>
+            <span class="country england" style="left: 316px; top: 543px">England</span>
             <span class="sea" style="left: 603px; top: 193px">North Sea</span>
             <span class="sea" style="left: 127px; top: 253px">Irish Sea</span>
             <span class="sea channel" style="left: 448px; top: 629px">English Channel</span>
@@ -117,8 +174,26 @@
             <img class="boat small" style="left: 43px; top: 195px" src="assets/boat.svg" alt="" />
             <img class="boat tiny" style="left: 320px; top: 599px" src="assets/boat.svg" alt="" />
           </div>
+          <div id="airway" hidden>
+            <svg viewBox="0 0 6327 2800" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 2800 Q3100 -60 6327 1600" vector-effect="non-scaling-stroke" />
+            </svg>
+            <button
+              id="flight-pin"
+              aria-label="Open the Heathrow to Newark sighting"
+              title="Heathrow to Newark"
+            >
+              <svg viewBox="-18 -18 36 36" aria-hidden="true">
+                <path
+                  d="M-16-1Q-15-3-11-3H-5L3-14H7L3-3L10-2L13-6H16L15 0L16 6H13L10 2L3 3L7 14H3L-5 3H-11Q-15 3-16 1Z"
+                />
+              </svg>
+            </button>
+          </div>
+          <div id="world-labels" aria-hidden="true"></div>
           <div id="places"></div>
         </div>
+        <div id="return-note" role="status" hidden>That’s far enough. Back to England.</div>
         <aside class="profile" aria-label="Meet Rob">
           <div class="profile-top">
             <img
@@ -133,14 +208,14 @@
             <h2>
               Meet Rob<svg class="icon flourish"><use href="#spark" /></svg>
             </h2>
-            <p>A man in a blue jumper who’ll go to extraordinary lengths to avoid a bit of effort.</p>
+            <p>Rob once asked for an itemised bill over 137½p worth of peas.</p>
             <div class="totals">
               <span
                 ><svg class="icon"><use href="#eye" /></svg><span id="total-text"></span></span
               ><i></i
               ><span
-                ><svg class="icon"><use href="#pin" /></svg>7 places</span
-              >
+                ><svg class="icon"><use href="#pin" /></svg><span id="place-count"></span
+              ></span>
             </div>
             <button class="random primary">
               <svg class="icon"><use href="#shuffle" /></svg>Random sighting
@@ -168,6 +243,9 @@
           </div>
           <button id="reset" class="square" title="Reset map" aria-label="Reset map">
             <svg class="icon"><use href="#centre" /></svg>
+          </button>
+          <button class="square" id="world-view" title="Show the world" aria-label="Show the world">
+            <svg class="icon"><use href="#globe" /></svg>
           </button>
         </div>
       </section>
@@ -204,16 +282,17 @@
       <img src="assets/binoculars.svg" width="65" alt="" />
       <h2 id="about-title">Rob Sightings</h2>
       <p>
-        Rob spent ten years in Exeter and has been in Derby for six months. He visits Woking periodically
-        and has landlord duties in Croydon.
+        Rob spent ten years in Exeter and has been in Derby for six months. He visits Woking periodically and
+        has landlord duties in Croydon.
       </p>
       <p>
         Pick a pin to open a story. Use the arrows to browse or choose <strong>All sightings</strong> to
         explore by place.
       </p>
       <p>
-        The map records past sightings. The pins give the general location of each incident. Use the
-        arrow on the small map to switch countries.
+        The map records past sightings. The pins give the general location of each incident. Use the arrow on
+        the small map to switch countries. Select the globe for the whole world. Stray too far and the map
+        takes you back to England.
       </p>
       <small
         >Map adapted from
