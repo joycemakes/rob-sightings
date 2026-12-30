@@ -18,6 +18,8 @@ const point = (place, extra = '') =>
 const attr = (value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
 $('#total').textContent = stories.length
 $('#total-text').textContent = stories.length + ' sightings'
+const replay = $('#replay')
+const query = $('#query')
 let current = -1,
   lastRandom = -1,
   filter = 'All',
@@ -26,7 +28,14 @@ let basePage = 'map',
   previewing
 const preview = $('#preview')
 function peek(place) {
-  if (mapArea.classList.contains('overview') || mobile.matches || reader.open || guide.open || mapArea.hidden)
+  if (
+    mapArea.classList.contains('overview') ||
+    mobile.matches ||
+    reader.open ||
+    replay.open ||
+    guide.open ||
+    mapArea.hidden
+  )
     return
   const list = byPlace(place),
     s = list[0]
@@ -62,7 +71,7 @@ function hook(el, getPlace) {
     if (el.matches(':focus-visible')) peek(getPlace())
   })
   el.addEventListener('blur', unpeek)
-  el.addEventListener('click', () => openStory(byPlace(getPlace())[0]))
+  el.addEventListener('click', () => openStory(byPlace(getPlace())[0], getPlace()))
 }
 const pins = [
   ['Derby', 389, 343],
@@ -93,6 +102,7 @@ const pins = [
     '</span></button>'
   $('#places').append(node)
   const btn = node.querySelector('button')
+  if (!global) mountWalker(node, place)
   if (place === 'Heathrow') node.classList.add('child')
   if (place === 'England') {
     btn.setAttribute('aria-label', 'Return to England')
@@ -439,40 +449,91 @@ viewport.addEventListener('keydown', (e) => {
   }
 })
 function drawGallery() {
-  collection = filter === 'All' ? stories : byPlace(filter)
+  const normal = (value) =>
+    value
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+  const terms = normal(query.value.trim()).split(/\s+/)
+  const pool =
+    filter === 'Animated'
+      ? stories.filter((s) => animations[s.id])
+      : filter === 'All'
+        ? stories
+        : byPlace(filter)
+  collection = pool.filter((s) => {
+    const line = normal(
+      [s.place, s.title, s.text, s.date, s.category, '#' + s.number, ...s.facts.flat()].join(' '),
+    )
+    return terms.every((term) => line.includes(term))
+  })
+  $('#matches').textContent = collection.length + (collection.length === 1 ? ' report' : ' reports')
+  $('#gallery .random').disabled = !collection.length
   $('#filters').replaceChildren()
-  for (const label of ['All', ...places]) {
+  for (const label of ['All', 'Animated', ...places]) {
     const btn = document.createElement('button')
     btn.textContent = label
     btn.setAttribute('aria-pressed', String(filter === label))
     btn.onclick = () => {
+      if (label === 'Animated' || filter === 'Animated')
+        history.replaceState(null, '', label === 'Animated' ? '#animations' : '#all')
       filter = label
       drawGallery()
       $('#filters [aria-pressed=true]').focus({ preventScroll: true })
     }
     $('#filters').append(btn)
   }
-  $('#stories').innerHTML = collection
-    .map(
-      (s) =>
-        '<a class="tile" href="#sighting/' +
-        s.id +
-        '"><img src="' +
-        art(s) +
-        '" loading="lazy" alt="' +
-        attr(s.alt) +
-        '">' +
-        point(s.place) +
-        '<h3>' +
-        s.title +
-        '</h3></a>',
-    )
-    .join('')
+
+  $('#stories').innerHTML =
+    collection
+      .map(
+        (s) =>
+          '<a class="tile" href="#sighting/' +
+          s.id +
+          '">' +
+          picture(s, true) +
+          (animations[s.id] ? '<span class="action-tag">Animated</span>' : '') +
+          point(s.place, 'Report ' + s.number) +
+          '<h3>' +
+          s.title +
+          '</h3></a>',
+      )
+      .join('') ||
+    '<div class="no-results"><h3>No matching reports</h3><button class="primary" id="clear-all">Show all reports</button></div>'
+  if (!collection.length)
+    $('#clear-all').onclick = () => {
+      filter = 'All'
+      query.value = ''
+      history.replaceState(null, '', '#all')
+      drawGallery()
+      query.focus()
+    }
 }
-function openStory(s) {
+function picture(s, lazy = false) {
+  const pos =
+    s.panel == null
+      ? ''
+      : ' style="--x:' + (-0.5 - (s.panel % 2) * 50) + '%;--y:' + (-0.5 - Math.floor(s.panel / 2) * 50) + '%"'
+  return (
+    '<div class="picture' +
+    (pos ? ' sheet' : '') +
+    '"' +
+    pos +
+    '><img src="' +
+    art(s) +
+    '"' +
+    (lazy ? ' loading="lazy"' : '') +
+    ' alt="' +
+    attr(s.alt) +
+    '"></div>'
+  )
+}
+
+query.oninput = drawGallery
+function openStory(s, group) {
   if (!s) return
   unpeek()
-  history.pushState({ from: basePage, internal: true }, '', '#sighting/' + s.id)
+  history.pushState({ from: basePage, group, internal: true }, '', '#sighting/' + s.id)
   router()
 }
 $('#stories').onclick = (e) => {
@@ -481,8 +542,11 @@ $('#stories').onclick = (e) => {
   e.preventDefault()
   openStory(stories.find((s) => s.id === a.hash.split('/')[1]))
 }
+
 function getList() {
-  return basePage === 'all' && collection.length > 1 && collection.some((s) => s.id === stories[current]?.id)
+  const group = history.state?.group
+  if (group && byPlace(group).length > 1 && stories[current]?.place === group) return byPlace(group)
+  return basePage === 'all' && collection.length > 1 && collection.includes(stories[current])
     ? collection
     : stories
 }
@@ -490,26 +554,74 @@ function showStory(s) {
   current = stories.indexOf(s)
   const list = getList()
   document.title = s.title + ' | Rob Sightings'
+  const scene = sceneFor(s.id)
+  const derby = s.place === 'Derby'
+  const stamp = '<span class="ref">Incident ' + s.number + '</span>'
+  const rows = s.facts.map(([label, val]) => '<div><dt>' + label + '</dt><dd>' + val + '</dd></div>').join('')
+  const cta = derby
+    ? '<a href="#derby" class="reconstruct">' +
+      icon('receipt') +
+      'Reconstruct the dinner' +
+      icon('arrow') +
+      '</a>'
+    : ''
+  const date = s.date
   $('#page').innerHTML =
-    '<img alt="' +
-    attr(s.alt) +
-    '" src="' +
-    art(s) +
-    '"><div class="story-copy">' +
-    point(s.place, context[s.id] || context[s.place]) +
+    '<div class="report-media"><div class="stage">' +
+    picture(s) +
+    scene +
+    '</div>' +
+    (scene
+      ? '<div class="scene-controls"><button class="scene-toggle"></button><button class="scene-pause"></button></div>'
+      : '') +
+    '</div><div class="story-copy"><div class="file-meta">' +
+    stamp +
+    '<span>' +
+    s.category +
+    '</span></div>' +
     '<h2 id="story-title">' +
     s.title +
-    '</h2><p>' +
+    '</h2>' +
+    point(s.place, date) +
+    '<p>' +
     s.text +
-    '</p></div>'
-  $('#counter').textContent =
-    (list.length === stories.length ? 'Sighting ' : filter + ' · ') +
-    (list.indexOf(s) + 1) +
-    ' of ' +
-    list.length
+    '</p>' +
+    cta +
+    '</div><dl class="facts">' +
+    rows +
+    '</dl>'
+  if (scene) {
+    const toggle = $('.scene-toggle'),
+      pause = $('.scene-pause')
+    let play = !reducedMotion.matches,
+      still = reducedMotion.matches
+    function change() {
+      $('.stage .picture').hidden = !still
+      $('.stage .motion').hidden = still
+      $('.stage').classList.toggle('paused', !play)
+      toggle.textContent = still ? 'Play animation' : 'View illustration'
+      pause.hidden = still
+      pause.textContent = play ? 'Pause' : 'Resume'
+    }
+    toggle.onclick = () => {
+      still = !still
+      play = !still
+      change()
+    }
+    pause.onclick = () => {
+      play = !play
+      change()
+    }
+    change()
+  }
+  const label = list === stories ? 'Archive' : history.state?.group || (filter === 'All' ? 'Results' : filter)
+  $('#counter').innerHTML =
+    '<span>' + label + ' · ' + (list.indexOf(s) + 1) + ' of ' + list.length + '</span>'
   if (!reader.open) reader.showModal()
   reader.scrollTop = 0
+  $('#page').scrollTop = 0
 }
+
 function step(delta) {
   const list = getList(),
     index = list.indexOf(stories[current])
@@ -536,8 +648,23 @@ function closeStory() {
 function router() {
   unpeek()
   const hash = location.hash.substring(1)
+  if (hash === 'derby') {
+    document.title = 'The Derby dinner | Rob Sightings'
+    if (!replay.open) startReplay()
+    return
+  }
+  if (replay.open) replay.close()
   const s = stories.find((story) => 'sighting/' + story.id === hash)
-  basePage = (s ? history.state?.from : hash) === 'all' ? 'all' : 'map'
+  basePage = (s ? history.state?.from : hash) === 'all' || hash === 'animations' ? 'all' : 'map'
+  if (hash === 'animations' && filter !== 'Animated') {
+    filter = 'Animated'
+    query.value = ''
+    if (!gallery.hidden) drawGallery()
+  }
+  if (hash === 'all' && filter === 'Animated') {
+    filter = 'All'
+    if (!gallery.hidden) drawGallery()
+  }
   const all = basePage === 'all'
   if (all !== mapArea.hidden) {
     mapArea.hidden = all
@@ -576,26 +703,30 @@ $('#about').onclick = () => {
   unpeek()
   guide.showModal()
 }
-for (const d of [reader, guide])
+for (const d of [reader, guide, replay])
   d.addEventListener('click', (e) => {
     const r = d.getBoundingClientRect()
     if (
       e.target === d &&
       (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
     ) {
-      if (d === reader) closeStory()
+      if (d === replay) leaveReplay()
+      else if (d === reader) closeStory()
       else guide.close()
     }
   })
 document.querySelectorAll('.random').forEach(
   (button) =>
     (button.onclick = () => {
-      const pool = stories.filter((s, i) => i !== lastRandom)
+      const available = basePage === 'all' ? collection : stories
+      const pool = available.length > 1 ? available.filter((s) => s !== stories[lastRandom]) : available
+      if (!pool.length) return
       const s = pool[Math.floor(Math.random() * pool.length)]
       lastRandom = stories.indexOf(s)
       openStory(s)
     }),
 )
+registerReplay()
 window.addEventListener('hashchange', router)
 window.addEventListener('resize', layout)
 new ResizeObserver(layout).observe(profile)

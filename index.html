@@ -12,10 +12,13 @@
     <link rel="icon" href="assets/binoculars.svg" type="image/svg+xml" />
 
     <link rel="preload" href="assets/england.svg?v=2" as="image" />
-    <link rel="stylesheet" href="style.css?v=2" />
-    <script src="stories.js?v=3" defer></script>
-    <script src="sounds.js" defer></script>
-    <script src="app.js?v=2" defer></script>
+    <link rel="stylesheet" href="style.css?v=4" />
+    <script src="stories.js?v=4" defer></script>
+    <script src="sounds.js?v=4" defer></script>
+    <link rel="stylesheet" href="reports.css?v=4" />
+    <script src="scenes.js?v=4" defer></script>
+    <script src="derby.js?v=4" defer></script>
+    <script src="app.js?v=4" defer></script>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" class="sprites" aria-hidden="true">
@@ -33,6 +36,9 @@
           <circle cx="12" cy="12" r="9.5" />
           <ellipse cx="12" cy="12" rx="4.4" ry="9.5" />
           <path d="M2.5 12h19" />
+        </symbol>
+        <symbol id="receipt" viewBox="0 0 24 24">
+          <path d="M5 22V2l3 2 4-2 4 2 3-2v20l-3-2-4 2-4-2zM9 8h6M9 12h6M9 16h3" />
         </symbol>
         <symbol id="info" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="9.5" />
@@ -79,6 +85,9 @@
         <h1>Rob <span>Sightings</span></h1></a
       >
       <nav aria-label="Explore">
+        <a href="#derby" class="case-link" aria-label="Reconstruct the Derby dinner"
+          ><svg class="icon"><use href="#receipt" /></svg><span>Derby dinner</span></a
+        >
         <a class="tab" href="#map" id="map-tab"
           ><svg class="icon"><use href="#map" /></svg>Map</a
         >
@@ -256,7 +265,17 @@
             <svg class="icon"><use href="#shuffle" /></svg>Random sighting
           </button>
         </div>
-        <div id="filters" role="group" aria-label="Filter by place"></div>
+        <div class="find">
+          <label
+            ><svg class="icon"><use href="#eye" /></svg
+            ><input
+              id="query"
+              type="search"
+              placeholder="Search by subject, place or number"
+              aria-label="Search reports" /></label
+          ><output id="matches"></output>
+        </div>
+        <div id="filters" role="group" aria-label="Filter reports"></div>
         <div id="stories"></div>
       </section>
     </main>
@@ -275,6 +294,12 @@
         </button>
       </footer>
     </dialog>
+    <dialog id="replay" aria-labelledby="replay-title">
+      <button type="button" class="square exit" aria-label="Close reconstruction" autofocus>
+        <svg class="icon"><use href="#close" /></svg>
+      </button>
+      <div id="replay-body"></div>
+    </dialog>
     <dialog id="guide" aria-labelledby="about-title">
       <button class="square exit" aria-label="Close about" autofocus>
         <svg class="icon"><use href="#close" /></svg>
@@ -287,12 +312,13 @@
       </p>
       <p>
         Pick a pin to open a story. Use the arrows to browse or choose <strong>All sightings</strong> to
-        explore by place.
+        search the incident reports. Choose Animated to see moving scenes. Select the receipt to reconstruct
+        the Derby dinner step by step.
       </p>
       <p>
-        The map records past sightings. The pins give the general location of each incident. Use the arrow on
-        the small map to switch countries. Select the globe for the whole world. Stray too far and the map
-        takes you back to England.
+        The map covers past sightings and places discussed in the reports. Dates refer to the incident or the
+        account. Use the arrow on the small map to switch countries. Select the globe for the whole world.
+        Stray too far and the map takes you back to England.
       </p>
       <small
         >Map adapted from
