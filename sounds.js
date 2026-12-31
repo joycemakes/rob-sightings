@@ -1,8 +1,8 @@
 // Short, pitched wooden taps. Each note is [pitch in Hz, offset, decay in seconds].
 ;(() => {
-  const Audio = window.AudioContext || window.webkitAudioContext
+  const Context = window.AudioContext || window.webkitAudioContext
   const button = document.querySelector('#sounds')
-  if (!Audio || !button) return
+  if (!button) return
   const key = 'rob-sightings:sound'
   const cues = {
     tap: [[587, 0, 0.09]],
@@ -40,6 +40,60 @@
     /* Storage can be unavailable in a private tab. */
   }
 
+  // A single spoken line can play at a time. Only explicit navigation starts it.
+  const lines = {
+    network: 'I drink espressos, slowly.',
+    duck: 'I got the duck.',
+    rooster: 'Diamonds are made under this sort of pressure.',
+    keys: 'The nice bit.',
+    clerk: 'He tolerated me.',
+    feet: 'Feet got a bit hot, so cooled them off in the restaurant.',
+  }
+  let speaking, caption, captionTimer
+  function stopVoice() {
+    clearTimeout(captionTimer)
+    caption?.remove()
+    caption = null
+    if (!speaking) return
+    const player = speaking
+    speaking = null
+    player.pause()
+    player.removeAttribute('src')
+    player.load()
+  }
+  function speak(id, host) {
+    stopVoice()
+    if (!enabled || !host || !lines[id] || document.hidden) return
+    fade()
+    const player = document.createElement('audio')
+    speaking = player
+    player.onplaying = () => {
+      if (player !== speaking || caption) return
+      caption = document.createElement('span')
+      caption.className = 'voice-caption'
+      const label = document.createElement('strong')
+      label.textContent = 'AI voice'
+      caption.append(label, '“' + lines[id] + '”')
+      host.append(caption)
+    }
+    player.onended = () => {
+      if (player !== speaking) return
+      speaking = null
+      captionTimer = setTimeout(stopVoice, 1000)
+    }
+    const silent = () => {
+      if (player === speaking) stopVoice()
+    }
+    player.onerror = silent
+    player.src = 'assets/voice/' + id + '.mp3'
+    player.play().catch(silent)
+  }
+  window.robVoice = { play: speak, stop: stopVoice }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopVoice()
+  })
+  window.addEventListener('pagehide', stopVoice)
+
   function update() {
     button.hidden = false
     button.setAttribute('aria-pressed', String(enabled))
@@ -51,9 +105,9 @@
     active = null
   }
   function play(name) {
-    if (!enabled) return
+    if (!enabled || !Context) return
     try {
-      audio ??= new Audio({ latencyHint: 'interactive' })
+      audio ??= new Context({ latencyHint: 'interactive' })
       if (audio.state !== 'running') audio.resume().catch(() => {})
       fade()
       const bus = audio.createGain()
@@ -95,8 +149,7 @@
       )
     } catch {
       // A browser that blocks audio can still run the map.
-      button.hidden = true
-      enabled = false
+      fade()
     }
   }
   update()
@@ -107,10 +160,13 @@
       localStorage.setItem(key, enabled ? 'on' : 'off')
     } catch {}
     if (enabled) play('open')
-    else fade()
+    else {
+      stopVoice()
+      fade()
+    }
   })
 
-  // Listen before a gallery filter replaces its own button.
+  // Listen in capture so a spoken line can fade the tap as soon as a sighting opens.
   document.addEventListener(
     'click',
     (e) => {
@@ -124,12 +180,12 @@
         play('open')
       else if (target.matches('.random')) play('random')
       else if (target.matches('.exit')) play('close')
-      else if (target.matches('#prev, #next, #reset, #home-map'))
+      else if (target.matches('#prev, #next, #home-map'))
         play(target.id === 'home-map' ? 'reset' : target.id)
       else if (target.matches('#zoom-in, #zoom-out')) play(target.id === 'zoom-in' ? 'next' : 'prev')
       else if (
         target.matches(
-          '.brand, .tab, #filters button, #about, #world-view, #replay button, #page button, #counter button, #museum button, #timeline button, #time-stories, #skip-intro, #intro-again',
+          '.brand, .tab, #menu-toggle, #about, #world-view, #replay button, #page button, #counter button, #museum button, #timeline button, #time-stories, #skip-intro, #intro-again',
         )
       )
         play('tap')
@@ -138,6 +194,10 @@
   )
   document.addEventListener('keydown', (e) => {
     if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return
+    if (e.key.toLowerCase() === 'm' && e.target.closest('#reader, #museum, #replay')) {
+      button.click()
+      return
+    }
     if (e.target.closest('#reader') && ['ArrowRight', 'ArrowLeft'].includes(e.key)) {
       play(e.key === 'ArrowRight' ? 'next' : 'prev')
     } else if (e.target.closest('#viewport')) {

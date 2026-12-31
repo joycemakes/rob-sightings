@@ -2,7 +2,6 @@
 ;(() => {
   const slider = $('#year')
   const timeline = $('#timeline')
-  const toggle = $('#time-toggle')
   const summary = $('#time-summary')
   const browse = $('#time-stories')
   const profileHeading = $('#profile-heading')
@@ -14,24 +13,6 @@
   const ordered = (pool) => pool.slice().sort((a, b) => yearOf(b) - yearOf(a))
   const years = [...new Set(decade.map(yearOf))].sort()
   let selected = 'all'
-
-  function fold(close) {
-    timeline.classList.toggle('expanded', !close)
-    toggle.setAttribute('aria-expanded', String(!close))
-  }
-  toggle.onclick = () => fold(timeline.classList.contains('expanded'))
-  document.addEventListener('pointerdown', (e) => {
-    if (!timeline.contains(e.target)) fold(true)
-  })
-  timeline.onkeydown = (e) => {
-    if (e.key === 'Escape') {
-      fold(true)
-      toggle.focus()
-    }
-  }
-  timeline.onfocusout = (e) => {
-    if (!timeline.contains(e.relatedTarget)) fold(true)
-  }
 
   function select(value, editURL = true) {
     selected = value
@@ -47,7 +28,6 @@
     const count = total + (total === 1 ? ' sighting' : ' sightings')
     earliest.setAttribute('aria-pressed', String(formative))
     all.setAttribute('aria-pressed', String(full))
-    toggle.querySelector('span').textContent = full ? 'Timeline' : formative ? 'Early years' : title
     $('.time-heading').lastChild.textContent = full || formative ? 'Timeline' : String(value)
     slider.value = full ? 2026 : formative ? 2016 : value
     slider.style.setProperty('--progress', (slider.value - 2016) * 10 + '%')

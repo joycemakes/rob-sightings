@@ -73,8 +73,7 @@
   border-radius: 50%;
   outline-offset: -1px;
 }
-.exhibit-pin b,
-.exhibit-menu b {
+.exhibit-pin b {
   display: grid;
   place-items: center;
   background: var(--yellow);
@@ -90,8 +89,7 @@
     0 0 0 8px #ffc73455,
     0 3px 9px #40240099;
 }
-.exhibit-pin.inspected b,
-.exhibit-menu .inspected b {
+.exhibit-pin.inspected b {
   background: #d3f3e0;
   color: #216448;
 }
@@ -159,13 +157,6 @@
   color: #39516e;
   text-wrap: pretty;
 }
-.exhibit-guide .primary {
-  gap: 6px;
-  margin: 20px auto 0;
-  font-size: 15px;
-  height: 41px;
-  padding: 0 13px;
-}
 .exhibit-media {
   position: relative;
   background: #342821;
@@ -211,44 +202,11 @@
   margin: 0;
   font-weight: 950;
 }
-.exhibit-menu {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 13px 0;
-  justify-content: center;
-}
-.exhibit-menu button {
-  background: #f0f5ff;
-  min-height: 37px;
-  flex: auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 5px 8px;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 950;
-}
-.exhibit-menu button:hover,
 #museum-film:hover {
   background: #d8e6ff;
 }
-.exhibit-menu b {
-  font-size: 13px;
-  width: 21px;
-  height: 21px;
-}
-.exhibit-menu button[aria-pressed='true'] {
-  background: var(--blue);
-  color: white;
-}
-.exhibit-menu button[aria-pressed='true'] b {
-  background: white;
-  color: var(--blue);
-}
 .museum-footer {
+  margin-top: 14px;
   border-top: 1px solid #deebfc;
   padding-top: 14px;
 }
@@ -286,9 +244,6 @@
   }
   .museum-footer {
     padding-top: 8px;
-  }
-  .exhibit-menu {
-    padding: 8px 0;
   }
 }
 @media (max-width: 800px) {
@@ -377,11 +332,6 @@
     font-size: 14px;
     line-height: 1.35;
   }
-  .exhibit-guide .primary {
-    margin-top: 10px;
-    height: 34px;
-    font-size: 13px;
-  }
   .exhibit-notes {
     padding: 10px 12px 12px;
   }
@@ -400,23 +350,6 @@
     width: 26px;
     bottom: 4px;
     right: 4px;
-    font-size: 11px;
-  }
-  .exhibit-menu {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
-    padding: 9px 0;
-  }
-  .exhibit-menu button {
-    min-height: 32px;
-    gap: 4px;
-    font-size: 12px;
-    padding: 4px 2px;
-  }
-  .exhibit-menu b {
-    width: 16px;
-    height: 16px;
     font-size: 11px;
   }
   .museum-footer {
@@ -442,7 +375,6 @@
   }
 }
 @media (max-width: 370px) {
-  .exhibit-menu b,
   .open-museum .icon,
   #museum-film .icon {
     display: none;

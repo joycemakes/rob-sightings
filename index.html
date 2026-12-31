@@ -12,18 +12,18 @@
     <link rel="icon" href="assets/binoculars.svg" type="image/svg+xml" />
 
     <link rel="preload" href="assets/england.svg?v=2" as="image" />
-    <link rel="stylesheet" href="style.css?v=10" />
-    <script src="stories.js?v=12" defer></script>
-    <script src="sounds.js?v=12" defer></script>
-    <link rel="stylesheet" href="reports.css?v=6" />
-    <link rel="stylesheet" href="features.css?v=12" />
-    <link rel="stylesheet" href="museum.css?v=12" />
-    <script src="scenes.js?v=12" defer></script>
-    <script src="derby.js?v=12" defer></script>
-    <script src="museum.js?v=12" defer></script>
-    <script src="app.js?v=12" defer></script>
-    <script src="timeline.js?v=12" defer></script>
-    <script src="opening.js?v=12" defer></script>
+    <link rel="stylesheet" href="style.css?v=13" />
+    <script src="stories.js?v=13" defer></script>
+    <script src="sounds.js?v=13" defer></script>
+    <link rel="stylesheet" href="reports.css?v=13" />
+    <link rel="stylesheet" href="features.css?v=13" />
+    <link rel="stylesheet" href="museum.css?v=13" />
+    <script src="scenes.js?v=13" defer></script>
+    <script src="derby.js?v=13" defer></script>
+    <script src="museum.js?v=13" defer></script>
+    <script src="app.js?v=13" defer></script>
+    <script src="timeline.js?v=13" defer></script>
+    <script src="opening.js?v=13" defer></script>
   </head>
   <body>
     <script>
@@ -79,19 +79,11 @@
         <symbol id="shuffle" viewBox="0 0 24 24">
           <path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4.5-3M14 9q2.5-3 4-3h3m-3 3 3-3-3-3" />
         </symbol>
-        <symbol id="centre" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="7.5" />
-          <circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none" />
-          <path d="M2 12h3m14 0h3M12 2v3m0 14v3" />
-        </symbol>
+        <symbol id="menu-icon" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></symbol>
         <symbol id="plus" viewBox="0 0 24 24"><path d="M4.5 12h15M12 4.5v15" /></symbol>
         <symbol id="minus" viewBox="0 0 24 24"><path d="M4.5 12h15" /></symbol>
         <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" /></symbol>
         <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6" /></symbol>
-        <symbol id="pointer" viewBox="0 0 24 24">
-          <path d="M5 5l15 5-6 3 4 6-3 2-4-6-3 5Z" fill="#edf5ff" />
-          <path d="M2 2 1 1m8 1 1-1M2 9l-1 1" />
-        </symbol>
         <symbol id="spark" viewBox="0 0 37 34">
           <path d="M4 17 9 4M12 22l15-10m-12 18 14-1" stroke="#ffae17" stroke-width="5" />
         </symbol>
@@ -112,20 +104,15 @@
         <h1>Rob <span>Sightings</span></h1></a
       >
       <nav aria-label="Explore">
-        <a href="#derby" class="case-link" aria-label="Reconstruct the Derby dinner"
-          ><svg class="icon"><use href="#receipt" /></svg><span>Derby dinner</span></a
-        >
-        <a class="tab" href="#map" id="map-tab"
+        <a class="tab" href="#map" id="map-tab" aria-current="page"
           ><svg class="icon"><use href="#map" /></svg>Map</a
         >
         <a class="tab" href="#all" id="all-tab"
-          ><svg class="icon"><use href="#grid" /></svg><span><span class="all-word">All </span>sightings</span
-          ><b id="total"></b
-        ></a>
+          ><svg class="icon"><use href="#grid" /></svg><span><span class="all-word">All </span>sightings</span></a>
         <button
           class="square"
           id="sounds"
-          aria-label="Sound effects"
+          aria-label="Voice and sound effects"
           aria-pressed="true"
           title="Mute sounds"
           hidden
@@ -136,9 +123,31 @@
             <path class="muted" d="M16 9.5l5 5m0-5-5 5" />
           </svg>
         </button>
-        <button class="square" id="about" aria-label="About Rob Sightings" title="About Rob Sightings">
-          <svg class="icon"><use href="#info" /></svg>
+        <button id="menu-toggle" aria-expanded="false" aria-label="Menu" aria-controls="more-menu">
+          <svg class="icon" aria-hidden="true"><use href="#menu-icon" /></svg><span>Menu</span>
         </button>
+        <div id="more-menu" hidden>
+          <section id="timeline" aria-label="Rob’s timeline">
+            <div class="time-head">
+              <span class="time-heading"><svg class="icon"><use href="#history" /></svg>Timeline</span>
+              <button id="early-years" aria-pressed="false">Formative years</button>
+              <button id="all-years" aria-pressed="true">All years</button>
+            </div>
+            <div class="rail">
+              <button id="first-year">2016</button>
+              <input type="range" id="year" min="2016" max="2026" value="2026" step="1" aria-label="Show sightings through year" />
+              <button id="last-year">2026</button>
+            </div>
+          </section>
+          <a href="#derby"><svg class="icon"><use href="#receipt" /></svg>Derby dinner</a>
+          <a href="#museum"><svg class="icon"><use href="#museum-icon" /></svg>Derby Dinner Museum</a>
+          <button id="world-view" aria-haspopup="dialog" aria-controls="overview">
+            <svg class="icon"><use href="#globe" /></svg>World map
+          </button>
+          <button id="about" aria-haspopup="dialog" aria-controls="guide">
+            <svg class="icon"><use href="#info" /></svg>About Rob Sightings
+          </button>
+        </div>
       </nav>
     </header>
     <main>
@@ -221,23 +230,6 @@
           <div><strong id="region-heading"></strong><small id="region-count"></small></div>
         </div>
         <div id="return-note" role="status" hidden>That’s far enough. Back to England.</div>
-        <section id="timeline" aria-label="Rob’s timeline">
-          <button id="time-toggle" aria-expanded="false" aria-controls="time-panel">
-            <svg class="icon"><use href="#history" /></svg><span>Timeline</span>
-          </button>
-          <div id="time-panel">
-            <div class="time-head">
-              <span class="time-heading"><svg class="icon"><use href="#history" /></svg>Timeline</span>
-              <button id="early-years" aria-pressed="false" aria-label="The formative years">Formative years</button>
-              <button id="all-years" aria-pressed="true">All years</button>
-            </div>
-            <div class="rail">
-              <button id="first-year">2016</button>
-              <input type="range" id="year" min="2016" max="2026" value="2026" step="1" aria-label="Show sightings through year" />
-              <button id="last-year">2026</button>
-            </div>
-          </div>
-        </section>
         <aside class="profile" aria-label="Meet Rob">
           <div class="profile-top">
             <img
@@ -271,16 +263,12 @@
         </aside>
         <button id="us-inset" class="country-box" aria-label="Zoom to the USA East Coast">
           <img alt="" width="130" height="105" src="assets/usa.svg?v=2" />
-          <span>USA<svg class="icon"><use href="#arrow" /></svg></span>
+          <span>USA</span>
         </button>
         <button id="inset" class="country-box" aria-label="Zoom to Australia">
           <img alt="" width="130" height="105" src="assets/australia.svg?v=2" />
-          <span>Australia<svg class="icon"><use href="#arrow" /></svg></span>
+          <span>Australia</span>
         </button>
-        <div class="hint">
-          <svg class="icon"><use href="#pointer" /></svg
-          ><span>Hover to preview or click a pin to explore</span><span>Tap a pin to explore</span>
-        </div>
         <div class="tools" aria-label="Map controls">
           <div>
             <button class="square" aria-label="Zoom in" title="Zoom in" id="zoom-in">
@@ -289,22 +277,13 @@
               <svg class="icon"><use href="#minus" /></svg>
             </button>
           </div>
-          <button id="reset" class="square" title="Reset map" aria-label="Reset map">
-            <svg class="icon"><use href="#centre" /></svg>
-          </button>
-          <button class="square" id="world-view" title="World map" aria-label="Show the world" aria-haspopup="dialog" aria-controls="overview">
-            <svg class="icon"><use href="#globe" /></svg>
-          </button>
-          <a href="#museum" class="museum-shortcut" aria-label="Explore the Derby Dinner Museum" title="Derby Dinner Museum">
-            <svg class="icon"><use href="#museum-icon" /></svg><span>Museum</span>
-          </a>
         </div>
       </section>
       <section id="gallery" hidden aria-labelledby="collection">
         <div class="titlebar">
           <h2 id="collection">All sightings</h2>
-          <button class="random primary">
-            <svg class="icon"><use href="#shuffle" /></svg>Random sighting
+          <button class="random primary" aria-label="Random sighting">
+            <svg class="icon"><use href="#shuffle" /></svg>Random
           </button>
         </div>
         <div class="find">
@@ -313,11 +292,11 @@
             ><input
               id="query"
               type="search"
-              placeholder="Search by subject, place or number"
-              aria-label="Search reports" /></label
-          ><output id="matches"></output>
+              placeholder="Search sightings"
+              aria-label="Search by subject, place or number" /></label>
+          <select id="filters" aria-label="Filter sightings"></select>
+          <output id="matches"></output>
         </div>
-        <div id="filters" role="group" aria-label="Filter reports"></div>
         <div id="stories"></div>
       </section>
     </main>
@@ -384,17 +363,17 @@
         has landlord duties in Croydon.
       </p>
       <p>
-        Pick a pin to open a story. Use the arrows to browse or choose <strong>All sightings</strong> to
-        search the reports. Select Animated for the films or open the <a href="#museum">Derby Dinner Museum</a>
-        to inspect the table. <button id="intro-again">Watch the intro again</button>
+        Pick a pin to open a story. Use the arrows to browse or search <strong>All sightings</strong>.
+        Choose <strong>Animated</strong> for the films or visit the <a href="#museum">Derby Dinner Museum</a>.
       </p>
       <p>
-        Drag the timeline to see sightings up to a year. The formative years cover Rob’s childhood, his
-        American taco bowl and his time in Australia. Dates marked “c.” are estimates.
-        Choose Australia or the USA to zoom in. The US map centres on New Jersey.
-        Select the globe to open a separate world map.
-        Stray too far and the map takes you back to England.
+        Open the map menu to explore the timeline or see the world map. Dates marked “c.” are estimates.
       </p>
+      <p>
+        Some sightings feature Rob’s own words read by an AI recreation of his voice.
+        Use the speaker button to mute all sound or press M while a story is open.
+      </p>
+      <p><button id="intro-again">Watch the intro again</button></p>
       <small
         >Map adapted from
         <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>.

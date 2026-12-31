@@ -22,7 +22,6 @@ const clamp = (x, min, max) => Math.max(min, Math.min(max, x))
 const point = (place, extra = '') =>
   '<div class="place-line">' + icon('pin') + place + (extra ? '<small>' + extra + '</small>' : '') + '</div>'
 const attr = (value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
-$('#total').textContent = stories.length
 $('#total-text').textContent = stories.length + ' sightings'
 const replay = $('#replay')
 const query = $('#query')
@@ -34,7 +33,7 @@ let basePage = 'map',
   previewing
 const preview = $('#preview')
 function peek(place) {
-  if (overview.open || mobile.matches || reader.open || replay.open || guide.open || mapArea.hidden) return
+  if (!menuPanel.hidden || overview.open || mobile.matches || reader.open || replay.open || guide.open || mapArea.hidden) return
   const list = onMap(place),
     s = list[0]
   if (!s) return
@@ -101,7 +100,7 @@ const pins = [
       '</span></button>'
     $('#places').append(node)
     const btn = node.querySelector('button')
-    if (!global) mountWalker(node, place)
+    if (!global) mountMiniature(node, place)
     if (place === 'Heathrow') node.classList.add('child')
     if (global) {
       // The world overview has its own fixed map. Opening it never changes the main map's camera.
@@ -290,7 +289,7 @@ function visit(place) {
       : 'Map centred on England. Select Australia or the USA to zoom in overseas.',
   )
   layout()
-  viewport.focus({ preventScroll: true })
+  if (menuPanel.hidden) viewport.focus({ preventScroll: true })
 }
 function renderDestination(w, h) {
   const area = destinations[destination]
@@ -329,9 +328,11 @@ function renderDestination(w, h) {
 $('#inset').onclick = () => visit('Australia')
 $('#us-inset').onclick = () => visit('USA')
 $('#home-map').onclick = () => visit(null)
-$('#map-tab').addEventListener('click', () => {
-  if (destination || zoom !== 1) visit(null)
-})
+for (const link of document.querySelectorAll('header a[href="#map"]')) {
+  link.addEventListener('click', () => {
+    if (destination || zoom !== 1 || shiftX || shiftY) visit(null)
+  })
+}
 let scale = 1,
   zoom = 1,
   shiftX = 0,
@@ -512,12 +513,36 @@ function checkBounds() {
     note.hidden = true
   }, 1850)
 }
+const menuToggle = $('#menu-toggle')
+const menuPanel = $('#more-menu')
+function setMenu(open) {
+  menuPanel.hidden = !open
+  menuToggle.setAttribute('aria-expanded', String(open))
+  if (open) unpeek()
+}
+menuToggle.onclick = () => setMenu(menuPanel.hidden)
+function dismissMenu(e) {
+  if (!menuPanel.hidden && !menuPanel.contains(e.target) && !menuToggle.contains(e.target)) setMenu(false)
+}
+document.addEventListener('pointerdown', dismissMenu)
+document.addEventListener('focusin', dismissMenu)
+document.addEventListener('keydown', (e) => {
+  if (!menuPanel.hidden && e.key === 'Escape') {
+    setMenu(false)
+    menuToggle.focus()
+  }
+})
+menuPanel.addEventListener('click', (e) => {
+  if (!e.target.closest('#more-menu > a, #more-menu > button')) return
+  setMenu(false)
+  menuToggle.focus({ preventScroll: true })
+}, true)
+
 $('#world-view').onclick = () => {
   unpeek()
   overview.showModal()
 }
 $('#overview .exit').onclick = () => overview.close()
-$('#reset').onclick = () => changeZoom(0)
 $('#zoom-in').onclick = () => changeZoom(1.4)
 $('#zoom-out').onclick = () => changeZoom(1 / 1.4)
 viewport.onwheel = (e) => {
@@ -589,6 +614,20 @@ viewport.addEventListener('keydown', (e) => {
     if (e.key.startsWith('Arrow')) checkBounds()
   }
 })
+const filters = $('#filters')
+filters.add(new Option('All sightings', 'All'))
+filters.add(new Option('Animated', 'Animated'))
+const placeOptions = document.createElement('optgroup')
+placeOptions.label = 'Places'
+for (const place of places.slice().sort()) placeOptions.append(new Option(place, place))
+filters.append(placeOptions)
+filters.onchange = () => {
+  if (filters.value === 'Animated' || filter === 'Animated')
+    history.replaceState(null, '', filters.value === 'Animated' ? '#animations' : '#all')
+  filter = filters.value
+  drawGallery()
+}
+
 function drawGallery() {
   const normal = (value) =>
     value
@@ -610,20 +649,7 @@ function drawGallery() {
   })
   $('#matches').textContent = collection.length + (collection.length === 1 ? ' report' : ' reports')
   $('#gallery .random').disabled = !collection.length
-  $('#filters').replaceChildren()
-  for (const label of ['All', 'Animated', ...places]) {
-    const btn = document.createElement('button')
-    btn.textContent = label
-    btn.setAttribute('aria-pressed', String(filter === label))
-    btn.onclick = () => {
-      if (label === 'Animated' || filter === 'Animated')
-        history.replaceState(null, '', label === 'Animated' ? '#animations' : '#all')
-      filter = label
-      drawGallery()
-      $('#filters [aria-pressed=true]').focus({ preventScroll: true })
-    }
-    $('#filters').append(btn)
-  }
+  filters.value = filter
 
   $('#stories').innerHTML =
     collection
@@ -680,6 +706,7 @@ function openStory(s, group) {
   unpeek()
   history.pushState({ from: basePage, group, internal: true }, '', '#sighting/' + s.id)
   router()
+  window.robVoice?.play(s.id, $('#page .stage'))
 }
 $('#stories').onclick = (e) => {
   const a = e.target.closest('a')
@@ -771,6 +798,7 @@ function step(delta) {
   const s = list[(index + delta + list.length) % list.length]
   history.replaceState(history.state, '', '#sighting/' + s.id)
   showStory(s)
+  window.robVoice?.play(s.id, $('#page .stage'))
   if (!reducedMotion.matches)
     $('#page').animate(
       [
@@ -781,6 +809,7 @@ function step(delta) {
     )
 }
 function closeStory() {
+  window.robVoice?.stop()
   if (history.state?.internal) {
     history.back()
   } else {
@@ -789,6 +818,8 @@ function closeStory() {
   }
 }
 function router() {
+  setMenu(false)
+  window.robVoice?.stop()
   if (overview.open) overview.close()
   unpeek()
   const hash = location.hash.substring(1)

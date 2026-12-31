@@ -1,6 +1,6 @@
 'use strict'
 
-// The clips and the small walking loop are sequences of separately posed stills.
+// The clips and map miniatures are sequences of separately posed stills.
 const animations = {
   heathrow: 'Young Rob hesitates at the aircraft door with his red suitcase.',
   network: 'Rob raises his espresso, takes a sip and puts it back.',
@@ -13,7 +13,7 @@ const animations = {
   oils: 'Rob rubs his temple as the two men leave the restaurant.',
   salt: 'Rob picks up a burger beside a salt shaker and takes a bite.',
 }
-function mountWalker(node, place) {
+function mountMiniature(node, place) {
   const miniature = { Exeter: 'cafe', Derby: 'swipe', Heathrow: 'stairs', Croydon: 'flat' }[place]
   if (miniature) {
     const base = 'assets/films/mini-' + miniature
@@ -22,14 +22,7 @@ function mountWalker(node, place) {
       <source media="(prefers-reduced-motion: reduce)" srcset="${base}-still.webp">
       <img src="${base}.webp" alt="" draggable="false">
     </picture>`
-    return
   }
-  const walker = document.createElement('img')
-  walker.className = 'walker town-' + place
-  walker.alt = ''
-  walker.draggable = false
-  walker.src = 'assets/films/ramble.webp'
-  node.append(walker)
 }
 function sceneAsset(id, extension) {
   const revision = id === 'call' || id === 'welcome' ? '?v=6' : ''

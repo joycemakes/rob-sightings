@@ -96,7 +96,6 @@ button:not(:disabled):active {
 nav,
 .totals,
 .totals span,
-.hint,
 .place-line,
 .titlebar,
 #reader footer,
@@ -151,27 +150,76 @@ nav {
   height: 44px;
   border-radius: 15px;
 }
-.tab:not([aria-current]):hover,
-#about:hover,
 .square:not(:disabled):hover,
 .direction:hover {
   background: var(--pale);
   color: var(--blue);
 }
 .tab[aria-current] {
-  background: var(--blue);
-  color: white;
+  display: none;
 }
-.tab b {
-  font-size: 0.82em;
+.tab,
+#menu-toggle[aria-expanded='true'] {
   background: var(--pale);
   color: var(--blue);
-  padding: 2px 8px;
-  border-radius: 20px;
-  font-weight: 1000;
 }
-.tab[aria-current] b {
+#menu-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 14px;
+  height: 44px;
+  min-width: 40px;
+  padding: 0 12px;
+}
+#menu-toggle:hover,
+.tab:not([aria-current]):hover {
+  background: #dbeaff;
+  color: var(--blue);
+}
+#more-menu {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: var(--edge);
+  width: min(370px, 100% - 2 * var(--edge));
+  max-height: calc(100dvh - var(--top) - 24px);
+  overscroll-behavior: contain;
+  overflow: auto;
   background: white;
+  border-radius: 22px;
+  padding: 10px;
+  box-shadow: 0 12px 40px #19355838, 0 2px 4px #1935581a;
+  font-size: 16px;
+}
+#more-menu > :is(button, a) {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 13px;
+  padding: 12px;
+  border-radius: 13px;
+  text-align: left;
+}
+#more-menu > :is(button, a):hover {
+  background: var(--pale);
+}
+#more-menu .icon {
+  color: var(--blue);
+}
+body:has(#gallery:not([hidden])) #more-menu :is(#timeline, #world-view) {
+  display: none;
+}
+@media (max-width: 710px) {
+  #menu-toggle span {
+    display: none;
+  }
+  #menu-toggle {
+    height: 38px;
+    min-width: 36px;
+    font-size: 16px;
+    padding: 0 7px;
+  }
 }
 .square {
   width: 46px;
@@ -179,11 +227,6 @@ nav {
   border-radius: 14px;
   background: #fff;
   font-size: 18px;
-}
-#about {
-  border-radius: 50%;
-  font-size: 20px;
-  margin-right: -8px;
 }
 #atlas {
   background: #a7dff4;
@@ -516,27 +559,6 @@ nav {
     transform: translateY(0);
   }
 }
-.hint {
-  position: absolute;
-  bottom: 23px;
-  left: 50%;
-  transform: translateX(-50%);
-  border-radius: 30px;
-  background: #fff;
-  padding: 11px 19px;
-  font-size: 14px;
-  font-weight: 800;
-  box-shadow: 0 3px 12px #20598324;
-  white-space: nowrap;
-  gap: 9px;
-  pointer-events: none;
-}
-.hint .icon {
-  color: var(--blue);
-}
-.hint span:last-child {
-  display: none;
-}
 .tools {
   position: absolute;
   bottom: 28px;
@@ -544,9 +566,7 @@ nav {
   display: grid;
   gap: 13px;
 }
-.tools > div,
-.tools > #reset,
-.tools > #world-view {
+.tools > div {
   border-radius: 15px;
   background: white;
   box-shadow: 0 3px 12px #20598333;
@@ -572,29 +592,6 @@ nav {
 }
 .titlebar h2 {
   font-size: clamp(34px, 3.4vw, 54px);
-}
-#filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin: 25px 0 30px;
-}
-#filters button {
-  font-weight: 900;
-  font-size: 15px;
-  border-radius: 22px;
-  padding: 8px 16px;
-  background: white;
-  border: 1px solid #d4def0;
-}
-#filters button:hover {
-  color: var(--blue);
-  border-color: currentColor;
-}
-#filters [aria-pressed='true'] {
-  background: var(--blue);
-  color: white;
-  border-color: var(--blue);
 }
 #stories {
   display: grid;
@@ -743,10 +740,6 @@ body:has(dialog[open]) {
     font-size: 16px;
     height: 45px;
   }
-  .hint {
-    font-size: 13px;
-    bottom: 16px;
-  }
   .tab {
     font-size: 15px;
     padding: 0 14px;
@@ -785,9 +778,6 @@ body:has(dialog[open]) {
   #preview .infoline {
     display: none;
   }
-  .hint {
-    display: none;
-  }
 }
 @media (max-width: 1000px) {
   #stories {
@@ -824,9 +814,6 @@ body:has(dialog[open]) {
     height: 39px;
     gap: 6px;
     padding: 0 12px;
-  }
-  .tab b {
-    display: none;
   }
   .profile {
     top: auto;
@@ -887,29 +874,13 @@ body:has(dialog[open]) {
     bottom: auto;
     gap: 9px;
   }
-  .tools > div,
-  .tools > #reset {
+  .tools > div {
     border-radius: 12px;
   }
   .tools .square {
     width: 38px;
     height: 39px;
     font-size: 16px;
-  }
-  .hint {
-    top: 14px;
-    bottom: auto;
-    left: 14px;
-    transform: none;
-    font-size: 13px;
-    padding: 9px 13px;
-    gap: 6px;
-  }
-  .hint span:first-of-type {
-    display: none;
-  }
-  .hint span:last-child {
-    display: block;
   }
   #preview {
     display: none;
@@ -926,14 +897,6 @@ body:has(dialog[open]) {
   }
   .tile .place-line {
     margin: 14px 16px 4px;
-  }
-  #filters button {
-    padding: 7px 12px;
-    font-size: 14px;
-  }
-  #filters {
-    margin: 22px 0;
-    gap: 6px;
   }
 }
 @media (max-width: 580px) {
@@ -959,11 +922,6 @@ body:has(dialog[open]) {
   }
   .tab[aria-current] {
     display: none;
-  }
-  #about {
-    font-size: 17px;
-    width: 33px;
-    margin: 0 -4px 0 0;
   }
   nav {
     gap: 0;
@@ -1009,9 +967,6 @@ body:has(dialog[open]) {
   }
 }
 @media (max-width: 385px) {
-  #about {
-    width: 29px;
-  }
   .tab:not([aria-current]) {
     padding: 0 8px;
     font-size: 12px;
@@ -1029,6 +984,7 @@ body:has(dialog[open]) {
     font-size: 26px;
   }
   .titlebar .primary {
+    flex-shrink: 0;
     font-size: 12px;
     padding: 0 9px;
   }
@@ -1073,9 +1029,6 @@ body:has(dialog[open]) {
   .profile h2 {
     font-size: 22px;
   }
-  .hint {
-    display: none;
-  }
   .tools {
     top: 9px;
     right: 9px;
@@ -1083,14 +1036,6 @@ body:has(dialog[open]) {
   .tools .square {
     height: 34px;
     width: 34px;
-  }
-}
-@media (hover: none) {
-  .hint span:first-of-type {
-    display: none;
-  }
-  .hint span:last-child {
-    display: block;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1133,23 +1078,14 @@ body:has(dialog[open]) {
 .country-box span {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   font: 620 17px/1 var(--heading);
   background: white;
   width: 100%;
-  padding: 5px 2px 1px 7px;
+  padding: 6px 2px 2px;
 }
-.country-box span .icon {
+.country-box:not(:disabled):hover span {
   color: var(--blue);
-  background: var(--pale);
-  border-radius: 50%;
-  width: 26px;
-  height: 26px;
-  padding: 4px;
-}
-.country-box:hover .icon {
-  background: var(--blue);
-  color: white;
 }
 @media (max-width: 1100px) {
   .country-box {
@@ -1186,10 +1122,6 @@ body:has(dialog[open]) {
   .country-box span {
     font-size: 14px;
     padding: 4px 1px 0 3px;
-  }
-  .country-box span .icon {
-    width: 21px;
-    height: 21px;
   }
   .sea.channel {
     display: none;
@@ -1265,13 +1197,6 @@ body:has(dialog[open]) {
   }
 }
 @media (min-width: 801px) and (orientation: landscape) {
-  .hint {
-    left: var(--edge);
-    transform: none;
-    padding: 10px 16px;
-    font-size: clamp(12px, 1vw, 15px);
-    bottom: 26px;
-  }
   .boat.tiny {
     left: 286px !important;
     top: 607px !important;
@@ -1294,11 +1219,6 @@ body:has(dialog[open]) {
 }
 @media (max-width: 960px) and (orientation: portrait) {
   #geography .sea.channel {
-    display: none;
-  }
-}
-@media (max-height: 690px) and (min-width: 801px) {
-  .hint {
     display: none;
   }
 }
@@ -1333,7 +1253,7 @@ body:has(dialog[open]) {
 
 #sounds {
   border-radius: 50%;
-  margin-right: -6px;
+  margin-right: 0;
 }
 #sounds[aria-pressed='true'] .muted,
 #sounds[aria-pressed='false'] .waves {
@@ -1525,8 +1445,7 @@ body:has(dialog[open]) {
     animation: bounce 10s calc(var(--order) * -1.18s) ease-in-out infinite;
   }
   .country-box,
-  .profile,
-  .hint {
+  .profile {
     transition:
       opacity 0.17s,
       visibility 0.17s;
@@ -1597,10 +1516,6 @@ body:has(dialog[open]) {
     font-size: 16px;
     margin: 0;
   }
-  #about {
-    width: 35px;
-    font-size: 17px;
-  }
   #return-note {
     font-size: 12px;
     top: 9px;
@@ -1612,9 +1527,6 @@ body:has(dialog[open]) {
   #sounds {
     width: 32px;
     margin-left: 2px;
-  }
-  #about {
-    width: 30px;
   }
   #overview .place-label {
     font-size: 11px;
@@ -1632,8 +1544,7 @@ body:has(dialog[open]) {
   #all-tab > span::first-letter {
     text-transform: uppercase;
   }
-  #sounds,
-  #about {
+  #sounds {
     width: 29px;
   }
 }
@@ -1692,7 +1603,6 @@ body:has(dialog[open]) {
     width: 15px;
     height: 15px;
   }
-  .hint,
   .totals,
   #preview p {
     display: none;
@@ -1725,19 +1635,15 @@ body:has(dialog[open]) {
     font-size: 12px;
     padding: 1px 2px;
   }
-  .country-box span .icon {
-    width: 16px;
-    height: 16px;
-  }
   .place-label {
     font-size: 11px;
   }
 }
-#atlas:not(.overseas) .tools > div {
+#atlas:not(.overseas) .tools {
   display: none;
 }
 #atlas.overseas #viewport > :not(#regional, #places),
-#atlas.overseas :is(.hint, .profile, .country-box) {
+#atlas.overseas :is(.profile, .country-box) {
   display: none;
 }
 #regional {
@@ -1790,9 +1696,6 @@ body:has(dialog[open]) {
 }
 #home-map .icon {
   transform: rotate(180deg);
-}
-.overseas #reset {
-  display: none;
 }
 @media (max-width: 640px) {
   #destination {

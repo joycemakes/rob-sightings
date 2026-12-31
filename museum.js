@@ -13,7 +13,7 @@ const exhibits = [
 const viewedExhibits = new Set()
 let chosenExhibit = -1
 let returnFilm = false
-function inspectExhibit(i) {
+function inspectExhibit(i, speak = true) {
   const room = $('#museum')
   chosenExhibit = i
   viewedExhibits.add(i)
@@ -53,6 +53,8 @@ function inspectExhibit(i) {
     button.setAttribute('aria-pressed', String(n === i))
     button.classList.toggle('inspected', viewedExhibits.has(n))
   }
+  if (speak) window.robVoice?.play(key, body.querySelector('.exhibit-media'))
+  $('#next-exhibit').innerHTML = 'Next exhibit ' + icon('arrow')
   $('#exhibit-status').textContent =
     viewedExhibits.size === exhibits.length
       ? 'All eight inspected'
@@ -69,9 +71,6 @@ function openMuseum() {
         `<button class="exhibit-pin" style="left:${x}%;top:${y}%" aria-label="Inspect ${name}" data-exhibit="${i}"><b>${i + 1}</b><span>${name}</span></button>`,
     )
     .join('')
-  const menu = exhibits
-    .map(([name], i) => `<button data-exhibit="${i}"><b>${i + 1}</b>${name}</button>`)
-    .join('')
   room.innerHTML = `<div class="museum-head">
       <div><div class="ref">Derby · 10 July 2026</div><h2 id="museum-title">The Derby Dinner Museum</h2></div>
       <button class="square exit" aria-label="Close museum" autofocus>${icon('close')}</button>
@@ -87,18 +86,15 @@ function openMuseum() {
       <section id="museum-display">
         <div class="exhibit-guide">${icon('museum-icon')}<h3>Table for two</h3>
           <p>Chris booked the table. Rob brought Hinge. Eight exhibits tell the story of their evening in Derby.</p>
-          <button id="start-tour" class="primary">Start with the phone ${icon('arrow')}</button>
         </div>
       </section>
     </div>
-    <div class="exhibit-menu" role="group" aria-label="Exhibits">${menu}</div>
     <div class="museum-footer">
       <button id="museum-film">${icon('receipt')}<span>${replay.open ? 'Back to dinner' : 'Watch the dinner'}</span></button>
-      <button id="next-exhibit">Next exhibit ${icon('arrow')}</button>
+      <button id="next-exhibit">Start tour ${icon('arrow')}</button>
     </div>
     <span class="sr-only" id="exhibit-announcement" aria-live="polite"></span>`
   const next = () => inspectExhibit((chosenExhibit + 1) % exhibits.length)
-  $('#start-tour').onclick = next
   $('#next-exhibit').onclick = next
   for (const btn of room.querySelectorAll('[data-exhibit]'))
     btn.onclick = () => inspectExhibit(Number(btn.dataset.exhibit))
@@ -133,10 +129,11 @@ function openMuseum() {
     returnFilm = false
   }
   room.showModal()
-  if (chosenExhibit >= 0) inspectExhibit(chosenExhibit)
+  if (chosenExhibit >= 0) inspectExhibit(chosenExhibit, false)
   room.scrollTop = 0
 }
 function leaveMuseum() {
+  window.robVoice?.stop()
   if (history.state?.museum) history.back()
   else {
     history.replaceState(null, '', '#map')

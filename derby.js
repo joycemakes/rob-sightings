@@ -178,6 +178,7 @@ function updateButtons() {
   $('#pause-shot').hidden = running || !$('#route-map').hidden || !!film.error
 }
 function stopPlayback() {
+  window.robVoice?.stop()
   clearTimeout(fallbackTimer)
   running = false
   const film = $('#shot video')
@@ -245,6 +246,7 @@ function displayEvent(index) {
   showPlan(false)
   $('.replay-scroll').scrollTop = 0
   if (running || !reducedMotion.matches) playFilm()
+  window.robVoice?.play(clip, $('#shot'))
 }
 function jumpTo(index) {
   stopPlayback()

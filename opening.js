@@ -51,7 +51,7 @@
     clearTimeout(window.introFailsafe)
     take = new AbortController()
     const options = { signal: take.signal }
-    if (repeat) returnTo = $('#about')
+    if (repeat) returnTo = $('#menu-toggle')
     root.classList.add('opening')
     rest.forEach((el) => (el.inert = true))
     skip.focus({ preventScroll: true })
