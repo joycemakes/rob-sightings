@@ -12,6 +12,51 @@ const animations = {
   hinge: 'Rob swipes on his phone while Chris looks at the camera.',
   oils: 'Rob rubs his temple as the two men leave the restaurant.',
   salt: 'Rob picks up a burger beside a salt shaker and takes a bite.',
+  keys: 'Rob hoists a huge bunch of keys, swings them and struggles to keep them up.',
+  sign: 'Rob leans in to examine the zodiac wheel on his laptop, then pulls back in surprise.',
+  rooster: 'Rob clamps his hands over his ears when the cockerel outside his window crows.',
+  fireworks: 'Fireworks burst over Manchester as Rob stifles a yawn.',
+  bank: 'Rob holds up a hand and turns his nose up at a job offer.',
+  camera: 'Rob lifts his phone at the café table, takes a picture and checks the screen.',
+  stars: 'A barista traces the zodiac chart as Rob tries to follow.',
+  train: 'Rob checks his ticket, looks at the train and sinks into his hand.',
+  bus: 'Rob follows a pheasant bobbing about outside the bus window.',
+  truth: 'Rob thinks back to his confession and sheepishly raises a hand beside a closed door.',
+  polling: 'Rob looks down at his rosette while his rival celebrates.',
+  taco: 'Rob compares his receipt with an enormous taco bowl.',
+  shoes: 'Rob lifts his sandals for a sniff and recoils over the washbasin.',
+  period: 'Rob glances at the classroom clock, covers his face and peeks out again.',
+  door: 'Rob uses his foot to push the door further open.',
+  rebate: 'Rob compares his rail ticket with a photograph of a steak.',
+  north: 'Rob turns a map this way and that over a bowl of noodles.',
+  alarm: 'Rob flinches as the alarm flashes above his head.',
+  tiramisu: 'Rob takes a mouthful of tiramisu and closes his eyes to savour it.',
+  camaro: 'Rob leans in for a closer look at a parked red sports car.',
+  german: 'Rob scratches his head over a German textbook.',
+  cleanup: 'Rob looks at the clock and nods off against his broom.',
+  masters: 'Rob looks up at a towering stack of library books and ducks as the top one slips.',
+  spare: 'Rob dangles a brass key and gestures towards the spare bed.',
+  tickets: 'Rob glances from one train ticket to the other in disbelief.',
+  platter: 'Rob raises his knife and fork over the Greek platter and dives in.',
+  flood: 'A passing coach sends up a spray of water as Rob shelters under an umbrella.',
+  bee: 'Rob cups his hands beneath a bee at the bus window and watches it fly away.',
+  cool: 'Rob sinks back in his chair as the air conditioner ruffles his hair.',
+  coach: 'Rob tosses an American football into the air and clutches it to his chest.',
+  tie: 'Rob inspects a tie patterned with hexagons and it swings into his face.',
+  heat: 'Rob waves a striped school tie over his head in triumph.',
+  early: 'Rob wakes up, sees the time on the alarm clock and recoils from his coffee.',
+  rehearsal: 'Rob tries out a schoolmaster’s scowl in the mirror and breaks into a grin.',
+  names: 'A man in a bowler hat tips it to Rob, who returns the greeting with a nod.',
+  aurora: 'Rob looks up as the southern lights appear above a lake in Tasmania.',
+  clerk: 'Rob slides down in his chair between two piles of legal files.',
+  electives: 'Rob counts to two on his fingers in front of a graph.',
+  milk: 'Rob sniffs a glass of milk and ends up with a white moustache.',
+  sandwich: 'Rob nearly falls asleep in his sandwich before jolting awake.',
+  walk: 'Rob checks his walking route, glances at a signpost and settles back in his café chair.',
+  tea: 'Rob lifts a green teapot and pours himself a cup of tea.',
+  rent: 'Rob weighs up a pair of house keys on either side of a globe.',
+  wedding: 'Rob leans over to examine the empty seat beside him at a wedding.',
+  holiday: 'Rob holds his headphones and rocks back in his chair laughing at his laptop.',
 }
 function mountMiniature(node, place) {
   const miniature = { Exeter: 'cafe', Derby: 'swipe', Heathrow: 'stairs', Croydon: 'flat' }[place]
@@ -24,8 +69,9 @@ function mountMiniature(node, place) {
     </picture>`
   }
 }
+const filmRevisions = { call: 6, welcome: 6, walk: 16 }
 function sceneAsset(id, extension) {
-  const revision = id === 'call' || id === 'welcome' ? '?v=6' : ''
+  const revision = filmRevisions[id] ? '?v=' + filmRevisions[id] : ''
   return 'assets/films/' + id + '.' + extension + revision
 }
 function sceneFor(id, description = animations[id]) {

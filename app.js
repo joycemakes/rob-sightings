@@ -1,7 +1,9 @@
 'use strict'
 const $ = (sel) => document.querySelector(sel)
 const icon = (name) => '<svg class="icon" aria-hidden="true"><use href="#' + name + '"/></svg>'
-const clayArt = (s) => (animations[s.id] ? sceneAsset(s.id, 'webp') : 'assets/clay/' + s.id + '.webp')
+// These ten stories use their film posters for the gallery and map as well.
+const filmCovers = new Set(['heathrow', 'network', 'flight', 'dinner', 'call', 'loaf', 'bursary', 'hinge', 'oils', 'salt'])
+const clayArt = (s) => (filmCovers.has(s.id) ? sceneAsset(s.id, 'webp') : 'assets/clay/' + s.id + '.webp')
 const mapArea = $('#atlas'),
   viewport = $('#viewport'),
   profile = $('.profile')
@@ -615,14 +617,11 @@ viewport.addEventListener('keydown', (e) => {
 })
 const filters = $('#filters')
 filters.add(new Option('All sightings', 'All'))
-filters.add(new Option('Animated', 'Animated'))
 const placeOptions = document.createElement('optgroup')
 placeOptions.label = 'Places'
 for (const place of places.slice().sort()) placeOptions.append(new Option(place, place))
 filters.append(placeOptions)
 filters.onchange = () => {
-  if (filters.value === 'Animated' || filter === 'Animated')
-    history.replaceState(null, '', filters.value === 'Animated' ? '#animations' : '#all')
   filter = filters.value
   drawGallery()
 }
@@ -634,12 +633,7 @@ function drawGallery() {
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
   const terms = normal(query.value.trim()).split(/\s+/)
-  const pool =
-    filter === 'Animated'
-      ? stories.filter((s) => animations[s.id])
-      : filter === 'All'
-        ? stories
-        : byPlace(filter)
+  const pool = filter === 'All' ? stories : byPlace(filter)
   collection = pool.filter((s) => {
     const line = normal(
       [s.place, s.title, s.text, reportDate(s), s.category, '#' + s.number, ...s.facts.flat()].join(' '),
@@ -658,7 +652,6 @@ function drawGallery() {
           s.id +
           '">' +
           clayPicture(s, true) +
-          (animations[s.id] ? '<span class="action-tag">Animated</span>' : '') +
           point(s.place, '#' + s.number) +
           '<h3>' +
           s.title +
@@ -676,7 +669,7 @@ function drawGallery() {
     }
 }
 function clayPicture(s, lazy = false) {
-  const alt = attr(animations[s.id] || s.alt)
+  const alt = attr(s.alt)
   return `<div class="picture clay"><img src="${clayArt(s)}" ${lazy ? 'loading="lazy"' : ''} alt="${alt}"></div>`
 }
 query.oninput = drawGallery
@@ -806,13 +799,10 @@ function router() {
   if (replay.open) replay.close()
   const s = stories.find((story) => 'sighting/' + story.id === hash)
   basePage = (s ? history.state?.from : hash) === 'all' || hash === 'animations' ? 'all' : 'map'
-  if (hash === 'animations' && filter !== 'Animated') {
-    filter = 'Animated'
-    query.value = ''
-    if (!gallery.hidden) drawGallery()
-  }
-  if (hash === 'all' && filter === 'Animated') {
+  if (hash === 'animations') {
+    history.replaceState(history.state, '', '#all')
     filter = 'All'
+    query.value = ''
     if (!gallery.hidden) drawGallery()
   }
   const all = basePage === 'all'
