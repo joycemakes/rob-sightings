@@ -104,6 +104,7 @@ const stories = [
     alt: 'A young Rob in his blue school jumper holds a boarding card beside his red suitcase at Heathrow.',
     image: 'heathrow',
     date: 'Childhood',
+    estimate: 'c. 1990s',
     category: 'Passenger movements',
     facts: [
       ['Route', 'Heathrow to Newark'],
@@ -121,6 +122,7 @@ const stories = [
     alt: 'Rob tackles a cheeseburger beside a salt shaker with Big Ben outside the café window.',
     image: 'salt',
     date: 'After the interview',
+    estimate: 'c. 2023',
     category: 'Catering',
     facts: [
       ['Location', 'Central London'],
@@ -265,6 +267,7 @@ const stories = [
     alt: 'Rob recalls his confession beside a closed door marked with a shower symbol.',
     image: 'truth',
     date: 'College days',
+    estimate: 'c. 2002',
     category: 'Facilities',
     facts: [
       ['Location', 'Rival college shower'],
@@ -281,6 +284,7 @@ const stories = [
     alt: 'Rob points at himself as another candidate celebrates in the background.',
     image: 'polling',
     date: 'College days',
+    estimate: 'c. 2002',
     category: 'Election result',
     facts: [
       ['Office', 'College president'],
@@ -297,6 +301,7 @@ const stories = [
     alt: 'Rob asleep beside an aircraft window above the clouds.',
     image: 'flight',
     date: 'Los Angeles to Melbourne',
+    estimate: 'c. 2008',
     category: 'Long-haul travel',
     facts: [
       ['Flight duration', '16 hours'],
@@ -361,6 +366,7 @@ const stories = [
     alt: 'Rob nudges a door open with his shoe.',
     image: 'door',
     date: 'House visit',
+    estimate: 'c. 2025',
     category: 'Guest etiquette',
     facts: [
       ['Room', 'Bathroom'],
@@ -480,6 +486,7 @@ const stories = [
     image: 'exeter',
     panel: 2,
     date: 'Recalled 28 October 2025',
+    estimate: 'c. 2016',
     category: 'Adult education',
     facts: [
       ['Course', 'German'],
@@ -514,6 +521,7 @@ const stories = [
     image: 'academic',
     panel: 0,
     date: 'Recalled 2 September 2025',
+    estimate: 'c. 2017',
     category: 'Higher education',
     facts: [
       ['First choice', 'MPhil'],
@@ -531,6 +539,7 @@ const stories = [
     image: 'academic',
     panel: 1,
     date: 'Recalled 16 September 2025',
+    estimate: 'c. 2019',
     category: 'Accommodation',
     facts: [
       ['Rooms offered', '1'],
@@ -565,6 +574,7 @@ const stories = [
     image: 'academic',
     panel: 3,
     date: 'Recalled 8 December 2025',
+    estimate: 'c. 2016',
     category: 'Welcome dinner',
     facts: [
       ['Occasion', 'First night in Exeter'],
@@ -718,6 +728,7 @@ const stories = [
     image: 'tasmania',
     panel: 0,
     date: 'Recalled 11 September 2025',
+    estimate: 'c. 2009',
     category: 'Naming conventions',
     facts: [
       ['Robs present', '2'],
@@ -735,6 +746,7 @@ const stories = [
     image: 'tasmania',
     panel: 1,
     date: 'Recalled 6 October 2025',
+    estimate: 'c. 2011',
     category: 'Celestial sightings',
     facts: [
       ['Phenomenon', 'Aurora australis'],
@@ -752,6 +764,7 @@ const stories = [
     image: 'tasmania',
     panel: 2,
     date: 'Recalled 27 August 2025',
+    estimate: 'c. 2012',
     category: 'Employment',
     facts: [
       ['Role', 'Law clerk'],
@@ -888,6 +901,7 @@ const stories = [
     image: 'elsewhere',
     panel: 2,
     date: 'Recalled 8 September 2025',
+    estimate: 'c. 2022',
     category: 'Seating arrangements',
     facts: [
       ['Event', 'Wedding reception'],

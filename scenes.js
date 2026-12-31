@@ -14,12 +14,21 @@ const animations = {
   salt: 'Rob picks up a burger beside a salt shaker and takes a bite.',
 }
 function mountWalker(node, place) {
+  const miniature = { Exeter: 'cafe', Derby: 'swipe', Heathrow: 'stairs', Croydon: 'flat' }[place]
+  if (miniature) {
+    const base = 'assets/films/mini-' + miniature
+    node.classList.add('miniature')
+    node.querySelector('.badge').innerHTML = `<picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="${base}-still.webp">
+      <img src="${base}.webp" alt="" draggable="false">
+    </picture>`
+    return
+  }
   const walker = document.createElement('img')
   walker.className = 'walker town-' + place
   walker.alt = ''
   walker.draggable = false
-  const loop = place === 'Derby' ? 'walk' : place === 'Heathrow' ? 'boarding' : 'ramble'
-  walker.src = 'assets/films/' + loop + '.webp'
+  walker.src = 'assets/films/ramble.webp'
   node.append(walker)
 }
 function sceneAsset(id, extension) {

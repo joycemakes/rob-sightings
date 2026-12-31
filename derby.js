@@ -257,7 +257,7 @@ function startReplay() {
       `<button data-stop="${i}" title="${when} · ${what}" aria-label="${when}, ${what}"></button>`,
   )
   $('#replay-body').innerHTML = `
-    <div class="dinner-head"><div class="ref">10 to 11 July 2026</div><h2 id="replay-title">The Derby dinner</h2></div>
+    <div class="dinner-head"><div class="ref">10 to 11 July 2026</div><h2 id="replay-title">The Derby dinner</h2><a href="#museum" class="open-museum">${icon('museum-icon')}Museum</a></div>
     <div class="replay-scroll">
       <div class="plan-col">
         <div id="shot"></div>${plan()}

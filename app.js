@@ -11,6 +11,9 @@ const reader = $('#reader'),
   overview = $('#overview'),
   gallery = $('#gallery')
 const byPlace = (place) => stories.filter((s) => s.place === place)
+let mapReports = stories
+const onMap = (place) => mapReports.filter((s) => s.place === place)
+const reportDate = (s) => (s.estimate ? s.estimate + ' · ' + s.date : s.date)
 const places = [...new Set(stories.map((s) => s.place))]
 const mobile = matchMedia('(max-width:800px), (max-width:960px) and (orientation:portrait)')
 const shortLandscape = matchMedia('(min-width: 550px) and (max-height: 545px) and (orientation: landscape)')
@@ -32,7 +35,7 @@ let basePage = 'map',
 const preview = $('#preview')
 function peek(place) {
   if (overview.open || mobile.matches || reader.open || replay.open || guide.open || mapArea.hidden) return
-  const list = byPlace(place),
+  const list = onMap(place),
     s = list[0]
   if (!s) return
   previewing = place
@@ -66,7 +69,7 @@ function hook(el, getPlace) {
     if (el.matches(':focus-visible')) peek(getPlace())
   })
   el.addEventListener('blur', unpeek)
-  el.addEventListener('click', () => openStory(byPlace(getPlace())[0], getPlace()))
+  el.addEventListener('click', () => openStory(onMap(getPlace())[0], getPlace()))
 }
 const pins = [
   ['Derby', 389, 343],
@@ -106,6 +109,7 @@ const pins = [
       jump.style.left = ((x + 14964) / 30960) * 100 + '%'
       jump.style.top = ((y + 3011.2) / 15490) * 100 + '%'
       const choice = jump.querySelector('button')
+      choice.dataset.region = place
       choice.setAttribute(
         'aria-label',
         place === 'England' ? 'England' : 'Zoom to ' + (place === 'USA' ? 'US East Coast' : place),
@@ -116,7 +120,7 @@ const pins = [
       }
       $('#world-pins').append(jump)
       if (place === 'England') return null
-      btn.onclick = () => openStory(entries[0], place)
+      btn.onclick = () => openStory(onMap(place)[0], place)
     } else hook(btn, () => place)
     return { global, place, x, y, node, lead: node.querySelector('.lead'), line: node.querySelector('line') }
   })
@@ -125,7 +129,7 @@ const pins = [
 $('#place-count').textContent = pins.length + ' places'
 $('#flight-pin').onclick = () => {
   overview.close()
-  openStory(byPlace('Heathrow')[0], 'Heathrow')
+  openStory(onMap('Heathrow')[0], 'Heathrow')
 }
 const layers = [
   { img: $('#britain'), left: -1900, top: -1100, width: 4500, height: 2900 },
@@ -261,6 +265,7 @@ function placeLabels(left, top, w, h, pinX, pinY, size) {
 }
 let destination = null
 function visit(place) {
+  if (place && !onMap(place).length) return
   stopZoom()
   unpeek()
   clearTimeout(recenterTimer)
@@ -275,7 +280,8 @@ function visit(place) {
     $('#local-coast').src = 'assets/' + area.file + '.svg?v=2'
     prepareLabels(area)
     $('#region-heading').textContent = area.title
-    $('#region-count').textContent = byPlace(place).length + ' sightings'
+    const count = onMap(place).length
+    $('#region-count').textContent = count + (count === 1 ? ' sighting' : ' sightings')
   }
   viewport.setAttribute(
     'aria-label',
@@ -403,13 +409,13 @@ function renderMap() {
   const narrow = w < 580
   const step = Math.max(size * 1.48, 61)
   for (const p of pins) {
-    p.node.hidden = p.global
+    p.node.hidden = p.global || p.excluded
     if (p.node.hidden) continue
     let dx = 0,
       dy = 0
     const gap = Math.max(0, step - 20 * scale)
     const lift = Math.max(0, 2.43 * size + (narrow ? 36 : 32) - 163 * scale)
-    if (p.place === 'Derby') dy = -lift
+    if (p.place === 'Derby') dy = -lift - Math.min(12, size * 0.23)
     if (p.place === 'Manchester') {
       dx = -Math.max(size * 0.92, 95 - 66 * scale)
       dy = -size * 0.55 - lift
@@ -430,7 +436,7 @@ function renderMap() {
     }
     if (p.place === 'Woking') {
       dx = -Math.max(0, step - 32 * scale)
-      dy = 0.47 * size
+      dy = 0.47 * size + 2
     }
     if (p.place === 'Croydon') {
       dx = gap + (narrow ? -5 : 4)
@@ -598,7 +604,7 @@ function drawGallery() {
         : byPlace(filter)
   collection = pool.filter((s) => {
     const line = normal(
-      [s.place, s.title, s.text, s.date, s.category, '#' + s.number, ...s.facts.flat()].join(' '),
+      [s.place, s.title, s.text, reportDate(s), s.category, '#' + s.number, ...s.facts.flat()].join(' '),
     )
     return terms.every((term) => line.includes(term))
   })
@@ -684,7 +690,10 @@ $('#stories').onclick = (e) => {
 
 function getList() {
   const group = history.state?.group
-  if (group && byPlace(group).length > 1 && stories[current]?.place === group) return byPlace(group)
+  if (basePage === 'map' && mapReports.includes(stories[current])) {
+    if (group && onMap(group).length > 1 && stories[current].place === group) return onMap(group)
+    return mapReports
+  }
   return basePage === 'all' && collection.length > 1 && collection.includes(stories[current])
     ? collection
     : stories
@@ -705,7 +714,7 @@ function showStory(s) {
       icon('arrow') +
       '</a>'
     : ''
-  const date = s.date
+  const date = reportDate(s)
   $('#page').innerHTML =
     '<div class="report-media"><div class="stage">' +
     picture(s) +
@@ -742,7 +751,13 @@ function showStory(s) {
       toggle.textContent = original.hidden ? 'View illustration' : 'View clay model'
     }
   }
-  const label = list === stories ? 'Archive' : history.state?.group || (filter === 'All' ? 'Results' : filter)
+  const label =
+    list === stories
+      ? 'Archive'
+      : list === mapReports
+        ? 'Timeline'
+        : history.state?.group || (filter === 'All' ? 'Results' : filter)
+  $('#prev').disabled = $('#next').disabled = list.length < 2
   $('#counter').innerHTML =
     '<span>' + label + ' · ' + (list.indexOf(s) + 1) + ' of ' + list.length + '</span>'
   if (!reader.open) reader.showModal()
@@ -777,6 +792,14 @@ function router() {
   if (overview.open) overview.close()
   unpeek()
   const hash = location.hash.substring(1)
+  if (hash === 'museum') {
+    if (guide.open) guide.close()
+    if (replay.open) stopPlayback()
+    $('.stage video')?.pause()
+    openMuseum()
+    return
+  }
+  if ($('#museum').open) $('#museum').close()
   if (hash === 'derby') {
     $('.stage video')?.pause()
     document.title = 'The Derby dinner | Rob Sightings'
@@ -850,7 +873,7 @@ for (const d of [reader, guide, replay, overview])
 document.querySelectorAll('.random').forEach(
   (button) =>
     (button.onclick = () => {
-      const available = basePage === 'all' ? collection : stories
+      const available = basePage === 'all' ? collection : mapReports
       const pool = available.length > 1 ? available.filter((s) => s !== stories[lastRandom]) : available
       if (!pool.length) return
       const s = pool[Math.floor(Math.random() * pool.length)]
