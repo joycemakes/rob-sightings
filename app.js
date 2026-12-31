@@ -1,7 +1,7 @@
 'use strict'
 const $ = (sel) => document.querySelector(sel)
 const icon = (name) => '<svg class="icon" aria-hidden="true"><use href="#' + name + '"/></svg>'
-const art = (item) => 'assets/' + item.image + '.webp'
+const art = (item) => 'assets/' + item.image + '.webp' + (item.image === 'call' ? '?v=6' : '')
 const mapArea = $('#atlas'),
   viewport = $('#viewport'),
   profile = $('.profile')
@@ -45,7 +45,7 @@ function peek(place) {
     s.text.match(/^.{38,104}?[.!?](?= |$)/)?.[0] || s.text.slice(0, 95).replace(/\s+\S*$/, '') + '…'
   preview.innerHTML =
     '<div class="preview-top"><img class="preview-image" src="' +
-    (animations[s.id] ? 'assets/films/' + s.id + '.webp' : art(s)) +
+    (animations[s.id] ? sceneAsset(s.id, 'webp') : art(s)) +
     '" alt=""></div>' +
     '<div class="preview-copy">' +
     point(s.place, list.length > 1 ? list.length + ' sightings' : '') +
@@ -512,9 +512,9 @@ function drawGallery() {
 function picture(s, lazy = false) {
   if (lazy && filter === 'Animated' && animations[s.id])
     return (
-      '<div class="picture"><img src="assets/films/' +
-      s.id +
-      '.webp" loading="lazy" alt="' +
+      '<div class="picture"><img src="' +
+      sceneAsset(s.id, 'webp') +
+      '" loading="lazy" alt="' +
       attr(animations[s.id]) +
       '"></div>'
     )

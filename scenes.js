@@ -6,7 +6,7 @@ const animations = {
   network: 'Rob raises his espresso, takes a sip and puts it back.',
   flight: 'Rob sleeps with his mouth open by the aircraft window.',
   dinner: 'Rob jabs a finger at the peas. Chris rolls his eyes.',
-  call: 'Rob folds his arms. Chris makes the second call and the waitresses laugh.',
+  call: 'Chris handles the call with a smile while Rob sulks on the pavement.',
   loaf: 'Rob examines a slice of bread and waves it at Chris.',
   bursary: 'Rob checks his phone and hugs his wallet.',
 }
@@ -19,11 +19,14 @@ function mountWalker(node, place) {
   walker.src = 'assets/films/' + loop + '.webp'
   node.append(walker)
 }
+function sceneAsset(id, extension) {
+  const revision = id === 'call' || id === 'welcome' ? '?v=6' : ''
+  return 'assets/films/' + id + '.' + extension + revision
+}
 function sceneFor(id, description = animations[id]) {
   if (!description) return ''
-  const base = 'assets/films/' + id
-  return `<video class="motion" muted playsinline preload="none" poster="${base}.webp"
-    aria-label="${attr(description)}" src="${base}.mp4"></video>`
+  return `<video class="motion" muted playsinline preload="none" poster="${sceneAsset(id, 'webp')}"
+    aria-label="${attr(description)}" src="${sceneAsset(id, 'mp4')}"></video>`
 }
 function mountReportFilm() {
   const film = $('.stage .motion')
