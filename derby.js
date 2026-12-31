@@ -28,23 +28,47 @@ const derbyEvents = [
   [
     'Before the walk',
     'Emily’s is shut',
-    'The steakhouse was closed. Rob kept pushing for a kebab chain. A group of friends had put up money for a steak dinner and the tight sod was looking for somewhere to get change.',
+    'Emily’s Steakhouse was shut. Friends had put up a fixed sum for both dinners. Rob kept pushing for a greasy döner chain. Every pound he could knock off Chris’s dinner was another pound in change.',
     1,
     'closed',
     'Chris checks his phone for another restaurant. Rob folds his arms outside the closed steakhouse.',
   ],
   [
+    'Choosing a restaurant',
+    'An English kebab',
+    'Outside a Turkish restaurant, Rob made nasty remarks about Turkish people and announced he was boycotting them. His first choice for dinner had been a döner kebab. Thick as two short planks.',
+    1,
+    'turkish',
+    'Chris suggests a Turkish restaurant. Rob raises a hand in protest and folds his arms.',
+  ],
+  [
+    'Choosing a restaurant',
+    'The one-star diner',
+    'Rob insisted on checking the restaurant reviews online. A pity the waitress couldn’t look up her customers. She’d have known in advance which one was going to throw a strop over her tip.',
+    1,
+    'reviews',
+    'Chris holds up a phone. Rob leans in to inspect the restaurant reviews.',
+  ],
+  [
     'The walk · 0 min',
     'One call should do it',
-    'Chris found Bates at 121 and rang to check they had a table. They did. A ten-minute walk stood between Rob and dinner. Even with food waiting at the other end the idle sod only made it halfway without a stoppage.',
+    'Chris found Bates at 121 and rang to check they had room. They did. Rob started huffing about the ten-minute walk. Even with dinner waiting at the other end, the idle sod only made it halfway.',
     1,
     'phone',
     'Chris rings ahead while Rob watches.',
   ],
   [
     'About 5 min',
+    'The pavement tantrum',
+    'Rob stopped dead in the street. He huffed, sighed and stamped his feet. Chris had already secured a table. Now he had to get a grown man down the road without the aid of a pushchair.',
+    1,
+    'stomp',
+    'On a Derby pavement Rob stamps his feet with his arms folded. Chris waits beside him.',
+  ],
+  [
+    'Still at 5 min',
     'The second call',
-    'Five minutes in, Rob started huffing and sighing. He planted his feet and refused to go any further until Chris rang to confirm they were still coming. Chris obliged, presumably because there was no way he was carrying him.',
+    'Rob got anxious and demanded a second call. With just five minutes to go, Chris sensibly declined. Rob wouldn’t budge until Chris rang to confirm they were on their way. At the time they were stationary.',
     1,
     'call',
     'Rob folds his arms and Chris gets back on the phone.',
@@ -80,6 +104,14 @@ const derbyEvents = [
     3,
     'duck',
     'Rob beams over a plate of duck beside Chris and his steak.',
+  ],
+  [
+    'During dinner',
+    'Helping himself',
+    'Rob helped himself to food from Chris’s plate. The precise point at which Chris’s food became absolutely none of Rob’s responsibility was the moment the bill arrived.',
+    3,
+    'plate',
+    'Rob reaches across with his fork and takes food from Chris’s plate. Chris raises an eyebrow.',
   ],
   [
     'Throughout dinner',
@@ -122,6 +154,14 @@ const derbyEvents = [
     'Rob points at the peas. Chris rolls his eyes.',
   ],
   [
+    'At the till',
+    'Chris tips the waitress',
+    'Chris left the waitress a tip out of his own pocket. Rob got angry. The tight bastard had reached the point where it hurt him to watch money come out of somebody else’s wallet.',
+    4,
+    'tip',
+    'Chris leaves a tip on the tray. Rob points at it indignantly while Chris smiles.',
+  ],
+  [
     'Leaving the restaurant',
     'The seed oil diagnosis',
     'Rob left complaining of a headache, which he blamed on seed oils. Chris had spent the evening listening to Rob investigate a slice of bread and dispute half a portion of peas. How the hell did Rob end up with the headache?',
@@ -156,11 +196,23 @@ const derbyEvents = [
   [
     '28 July · Poll result',
     'The worst dinner offence',
-    'Spending the entire dinner swiping on Hinge won five of the ten votes. Rob had finally found five people who could agree on what he was like over dinner. A pity he couldn’t put it on his profile.',
+    'Swiping on Hinge won half the vote. Five people had taken an interest in Rob’s dating life and every last one of them thought he ought to put his phone down.',
     5,
     'ballot',
     'Ballot papers fall into a box as Rob looks up briefly from his phone.',
   ],
+]
+const dinnerVotes = [
+  ['hinge', 'Swiping on Hinge all evening', 5],
+  ['closed', 'Pushing for a greasy chain to short-change Chris', 2],
+  ['dinner', 'Quibbling over the peas', 2],
+  ['call', 'Insisting on a second call out of anxiety', 1],
+  ['plate', 'Eating from Chris’s plate', 0],
+  ['oils', 'Blaming a headache on seed oils', 0],
+  ['cola', 'Complaining the Coke wasn’t genuine', 0],
+  ['turkish', 'Rejecting a Turkish restaurant for being foreign', 0],
+  ['stomp', 'Huffing over a ten-minute walk', 0],
+  ['tip', 'Getting angry when Chris tipped the waitress', 0],
 ]
 const stops = [
   [13, 36, 'Station'],
@@ -264,8 +316,10 @@ function displayEvent(index, speak = true) {
     if (running) fallbackTimer = setTimeout(nextFilm, 6500)
   }
   $('#event').innerHTML = `<div class="when">${when}</div><h3>${what}</h3><p>${details}</p>`
-  $('#meal-bill').hidden = zone !== 4
-  $('#meal-bill').open = zone === 4 && !matchMedia('(max-width:750px) and (max-height:730px)').matches
+  $('#meal-bill').hidden = clip !== 'dinner'
+  $('#meal-bill').open = clip === 'dinner' && !matchMedia('(max-width:750px) and (max-height:730px)').matches
+  $('#dinner-votes').hidden = clip !== 'ballot'
+  $('#dinner-votes').open = false
   $('#earlier').disabled = stageIndex === 0
   $('#later').disabled = stageIndex === derbyEvents.length - 1
   $('#progression').textContent = stageIndex + 1 + ' / ' + derbyEvents.length
@@ -292,6 +346,10 @@ function startReplay() {
     ([when, what], i) =>
       `<button data-stop="${i}" title="${when} · ${what}" aria-label="${when}, ${what}"></button>`,
   )
+  const results = dinnerVotes.map(
+    ([id, label, votes]) =>
+      `<button data-offence="${id}"><span>${label}</span><b>${votes} ${votes === 1 ? 'vote' : 'votes'}</b></button>`,
+  )
   $('#replay-body').innerHTML = `
     <div class="dinner-head"><div class="ref">10 July 2026</div><h2 id="replay-title">The Derby dinner</h2><a href="#museum" class="open-museum">${icon('museum-icon')}Museum</a></div>
     <div class="replay-scroll">
@@ -312,6 +370,10 @@ function startReplay() {
             <div><dt>Chris paid</dt><dd>£2.75</dd></div>
             <div><dt>Rob paid</dt><dd>£0.00</dd></div>
           </dl>
+        </details>
+        <details id="dinner-votes" hidden>
+          <summary>All ten poll results</summary>
+          <div role="group" aria-label="Jump to the scene">${results.join('')}</div>
         </details>
       </div>
     </div>
@@ -344,6 +406,12 @@ function startReplay() {
     voiceScene()
   }
   replay.querySelectorAll('[data-stop]').forEach((btn, i) => (btn.onclick = () => jumpTo(i)))
+  $('#dinner-votes').onclick = (event) => {
+    const button = event.target.closest('[data-offence]')
+    if (!button) return
+    jumpTo(derbyEvents.findIndex((row) => row[4] === button.dataset.offence))
+    replay.querySelector('[data-stop][aria-current="true"]').focus({ preventScroll: true })
+  }
   replay.querySelectorAll('[data-zone]').forEach(
     (btn, i) =>
       (btn.onclick = () => {

@@ -116,6 +116,11 @@
 
   // The clay character's imaginary thoughts have a separate visual treatment.
   const thoughts = {
+    reviews: 'Can we check the one-star reviews? I usually find those are my sort of people.',
+    stomp: 'Ring them again, Chris. Tell them I’ve stopped walking.',
+    turkish: 'I’ll have a kebab, Chris. Do they do an English one?',
+    plate: 'It came off your plate, Chris. Obviously it goes on your half of the bill.',
+    tip: 'Chris, what are you giving her money for? I’ve had to sit here all evening.',
     closed: 'There’s a kebab place round the corner. We could save an absolute fortune of somebody else’s money.',
     bar: 'If I go behind the bar, does it become an American diner?',
     ballot: 'How do I swipe left on the result?',
@@ -201,6 +206,7 @@
     const [quote, date] = lines[line.id] || []
     const caption = document.createElement('span')
     caption.className = joke ? 'voice-caption thought' : 'voice-caption'
+    caption.dataset.line = line.id
     if (joke) {
       const description = document.createElement('span')
       description.className = 'sr-only'

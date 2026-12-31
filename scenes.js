@@ -2,6 +2,11 @@
 
 // The clips and map miniatures are sequences of separately posed stills.
 const animations = {
+  reviews: 'Chris holds up a phone. Rob leans in to inspect the restaurant reviews.',
+  stomp: 'On a Derby pavement Rob stamps his feet with his arms folded. Chris waits beside him.',
+  turkish: 'Chris suggests a Turkish restaurant. Rob raises a hand in protest and folds his arms.',
+  plate: 'Rob reaches across with his fork and takes food from Chris’s plate. Chris raises an eyebrow.',
+  tip: 'Chris leaves a tip on the tray. Rob points at it indignantly while Chris smiles.',
   heathrow: 'Young Rob hesitates at the aircraft door with his red suitcase.',
   network: 'Rob raises his espresso, takes a sip and puts it back.',
   flight: 'Rob sleeps with his mouth open by the aircraft window.',

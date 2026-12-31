@@ -4,7 +4,7 @@ const icon = (name) => '<svg class="icon" aria-hidden="true"><use href="#' + nam
 // Films with a dedicated gallery cover use the original still. The others use their posters.
 const filmCovers = new Set([
   'heathrow', 'network', 'flight', 'dinner', 'call', 'loaf', 'bursary', 'hinge', 'oils', 'salt',
-  'closed', 'bar', 'cola',
+  'closed', 'bar', 'cola', 'turkish', 'plate', 'tip', 'reviews', 'stomp',
   'milk', 'door', 'shoes', 'manhattan', 'gettysburg', 'pizza', 'delaware',
 ])
 const clayArt = (s) => (filmCovers.has(s.id) ? sceneAsset(s.id, 'webp') : 'assets/clay/' + s.id + '.webp')
