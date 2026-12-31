@@ -888,9 +888,6 @@ body:has(dialog[open]) .walker {
   bottom: calc(var(--size) * 0.74);
   left: calc(var(--size) * 0.05);
 }
-#atlas.overview .walker {
-  display: none;
-}
 body:has(dialog[open]) #atlas *,
 body:has(dialog[open]) #atlas::before {
   animation-play-state: paused !important;

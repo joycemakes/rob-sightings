@@ -411,6 +411,12 @@ nav {
   max-width: 33ch;
   text-wrap: balance;
 }
+.profile-copy strong {
+  display: block;
+  color: var(--ink);
+  font-weight: 900;
+  margin-bottom: 3px;
+}
 .totals {
   gap: 16px;
   margin: 20px 0 23px;
@@ -1031,11 +1037,31 @@ body:has(dialog[open]) {
   }
 }
 @media (max-height: 675px) and (max-width: 800px) {
-  .profile p {
-    display: none;
-  }
   .profile-copy {
-    gap: 9px;
+    position: relative;
+    padding: 0 2px;
+  }
+  .profile-copy p {
+    display: block;
+    margin: 4px 0 0;
+    font-size: 13px;
+  }
+  .profile-copy strong {
+    margin-bottom: 1px;
+  }
+  .profile .primary {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 34px;
+    height: 32px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+  }
+  .profile .primary .icon {
+    width: 18px;
+    height: 18px;
   }
   .profile-top {
     width: 30%;
@@ -1214,7 +1240,7 @@ body:has(dialog[open]) {
     padding: 4px;
   }
   .profile h2 {
-    margin: auto;
+    margin: 0;
   }
 }
 @media (max-height: 740px) {
@@ -1396,26 +1422,55 @@ body:has(dialog[open]) {
   transform-origin: center;
   transform: rotate(35deg);
 }
-#world-view[aria-pressed='true'] {
-  background: var(--blue);
-  color: white;
+#overview {
+  width: min(92vw, 780px, 140dvh);
+  max-width: none;
+  padding: 10px;
+  overflow: hidden;
 }
-.overview .country-box,
-.overview .profile,
-.overview .hint {
-  opacity: 0;
-  visibility: hidden;
+#world-title {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 5px 9px 15px;
+  font-size: 26px;
+}
+#world-title .icon {
+  width: 25px;
+  color: var(--blue);
+}
+#world-chart {
+  position: relative;
+  background: #a7dff4 url(assets/sea.svg);
+  border-radius: 18px;
+  user-select: none;
+  --size: clamp(25px, 5vw, 39px);
+}
+#world-chart > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2;
+}
+#world-chart #airway {
+  left: 29.44%;
+  top: 12.34%;
+  width: 20.43%;
+  height: 18.08%;
+}
+#world-pins .spot {
   pointer-events: none;
 }
-@media (max-width: 580px) and (min-height: 735px) {
-  .full-world .profile,
-  .full-world .hint {
-    opacity: 1;
-    visibility: visible;
-  }
-  .full-world .profile {
-    pointer-events: auto;
-  }
+#world-pins :is(.badge, .place-label) {
+  pointer-events: auto;
+}
+#world-chart #flight-pin svg {
+  z-index: 2;
+}
+#overview .place-label {
+  font-size: clamp(11px, 1.8vw, 15px);
+}
+#overview .exit {
+  z-index: 4;
 }
 #return-note {
   position: absolute;
@@ -1432,23 +1487,6 @@ body:has(dialog[open]) {
   pointer-events: none;
   text-align: center;
   z-index: 4;
-}
-#world-labels span {
-  position: absolute;
-  pointer-events: none;
-  color: #729466;
-  transform: translate(-50%, -50%);
-  font-size: clamp(10px, 1vw, 18px);
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.13em;
-  text-align: center;
-  line-height: 1.25;
-}
-#world-labels span.ocean {
-  color: #468fa8;
-  font-style: italic;
-  font-size: clamp(10px, 0.93vw, 16px);
 }
 @media (prefers-reduced-motion: no-preference) {
   #atlas::before {
@@ -1578,9 +1616,13 @@ body:has(dialog[open]) {
   #about {
     width: 30px;
   }
-  .overview .place-label {
+  #overview .place-label {
     font-size: 11px;
     padding: 0.44em 0.58em;
+  }
+  #world-chart {
+    box-shadow: 0 -8px #a7dff4;
+    margin-top: 8px;
   }
 }
 @media (max-width: 359px) {
@@ -1596,6 +1638,101 @@ body:has(dialog[open]) {
   }
 }
 
+@media (min-width: 550px) and (max-height: 545px) and (orientation: landscape) {
+  :root {
+    --top: 56px;
+  }
+  #atlas {
+    min-height: 262px;
+  }
+  .profile {
+    top: 50%;
+    left: 9px;
+    bottom: auto;
+    transform: translateY(-50%);
+    width: clamp(154px, 24vw, 220px);
+    text-align: center;
+    padding: 7px;
+    display: block;
+    border-radius: 19px;
+  }
+  .profile-top,
+  .preview-top {
+    display: block;
+    width: 100%;
+    height: min(31dvh, 140px);
+    border-radius: 13px;
+  }
+  .portrait,
+  .preview-image {
+    height: 100%;
+  }
+  .profile-copy {
+    display: block;
+    padding: 7px 0 3px;
+  }
+  .profile h2 {
+    font-size: 20px;
+  }
+  .profile-copy p {
+    margin: 5px 0 8px;
+    line-height: 1.23;
+    font-size: clamp(12px, 1.6vw, 14px);
+    text-wrap: balance;
+  }
+  .profile .primary {
+    position: static;
+    font-size: 12px;
+    padding: 0;
+    width: 100%;
+    gap: 5px;
+    height: 32px;
+  }
+  .profile .primary .icon {
+    width: 15px;
+    height: 15px;
+  }
+  .hint,
+  .totals,
+  #preview p {
+    display: none;
+  }
+  #preview h2 {
+    font-size: 19px;
+  }
+  .tools {
+    top: 8px;
+    right: 9px;
+    gap: 6px;
+  }
+  .tools .square {
+    width: 34px;
+    height: 34px;
+  }
+  #us-inset,
+  #inset {
+    --tile-h: clamp(60px, 18dvh, 88px);
+    right: 8px;
+    left: auto;
+    bottom: 8px;
+    width: clamp(80px, 10vw, 98px);
+    border-radius: 14px;
+  }
+  #us-inset {
+    bottom: calc(15px + var(--tile-h));
+  }
+  .country-box span {
+    font-size: 12px;
+    padding: 1px 2px;
+  }
+  .country-box span .icon {
+    width: 16px;
+    height: 16px;
+  }
+  .place-label {
+    font-size: 11px;
+  }
+}
 #atlas:not(.overseas) .tools > div {
   display: none;
 }

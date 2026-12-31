@@ -6,19 +6,19 @@
     <meta name="theme-color" content="#a5deef" />
     <meta
       name="description"
-      content="Follow Rob and his blue jumper around England in illustrated comic sightings."
+      content="An illustrated map of the past decade of Rob’s life, from the cafés of Exeter to that dinner in Derby."
     />
     <title>Rob Sightings</title>
     <link rel="icon" href="assets/binoculars.svg" type="image/svg+xml" />
 
     <link rel="preload" href="assets/england.svg?v=2" as="image" />
-    <link rel="stylesheet" href="style.css?v=9" />
+    <link rel="stylesheet" href="style.css?v=10" />
     <script src="stories.js?v=8" defer></script>
     <script src="sounds.js?v=9" defer></script>
-    <link rel="stylesheet" href="reports.css?v=5" />
+    <link rel="stylesheet" href="reports.css?v=6" />
     <script src="scenes.js?v=8" defer></script>
     <script src="derby.js?v=8" defer></script>
-    <script src="app.js?v=10" defer></script>
+    <script src="app.js?v=11" defer></script>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" class="sprites" aria-hidden="true">
@@ -183,23 +183,6 @@
             <img class="boat small" style="left: 43px; top: 195px" src="assets/boat.svg" alt="" />
             <img class="boat tiny" style="left: 320px; top: 599px" src="assets/boat.svg" alt="" />
           </div>
-          <div id="airway" hidden>
-            <svg viewBox="0 0 6327 2800" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0 2800 Q3100 -60 6327 1600" vector-effect="non-scaling-stroke" />
-            </svg>
-            <button
-              id="flight-pin"
-              aria-label="Open the Heathrow to Newark sighting"
-              title="Heathrow to Newark"
-            >
-              <svg viewBox="-18 -18 36 36" aria-hidden="true">
-                <path
-                  d="M-16-1Q-15-3-11-3H-5L3-14H7L3-3L10-2L13-6H16L15 0L16 6H13L10 2L3 3L7 14H3L-5 3H-11Q-15 3-16 1Z"
-                />
-              </svg>
-            </button>
-          </div>
-          <div id="world-labels" aria-hidden="true"></div>
           <div id="regional" hidden>
             <img id="local-coast" alt="" draggable="false" />
             <svg id="coast-labels" width="100%" height="100%" aria-hidden="true" style="position:relative" font-family="Trebuchet MS,Arial,sans-serif" font-weight="bold" font-size="15" fill="#385a4e"></svg>
@@ -225,7 +208,7 @@
             <h2>
               Meet Rob<svg class="icon flourish"><use href="#spark" /></svg>
             </h2>
-            <p>Rob quibbled over 137½p of peas. Chris paid for Rob’s Coke.</p>
+            <p><strong>Rob is a fat, lazy oaf.</strong> This map charts the past decade of his life.</p>
             <div class="totals">
               <span
                 ><svg class="icon"><use href="#eye" /></svg><span id="total-text"></span></span
@@ -234,7 +217,7 @@
                 ><svg class="icon"><use href="#pin" /></svg><span id="place-count"></span
               ></span>
             </div>
-            <button class="random primary">
+            <button class="random primary" aria-label="Random sighting" title="Random sighting">
               <svg class="icon"><use href="#shuffle" /></svg>Random sighting
             </button>
           </div>
@@ -263,7 +246,7 @@
           <button id="reset" class="square" title="Reset map" aria-label="Reset map">
             <svg class="icon"><use href="#centre" /></svg>
           </button>
-          <button class="square" id="world-view" title="Show the world" aria-label="Show the world">
+          <button class="square" id="world-view" title="World map" aria-label="Show the world" aria-haspopup="dialog" aria-controls="overview">
             <svg class="icon"><use href="#globe" /></svg>
           </button>
         </div>
@@ -289,6 +272,32 @@
         <div id="stories"></div>
       </section>
     </main>
+    <dialog id="overview" aria-labelledby="world-title">
+      <button class="square exit" aria-label="Close world map" autofocus>
+        <svg class="icon"><use href="#close" /></svg>
+      </button>
+      <h2 id="world-title"><svg class="icon"><use href="#globe" /></svg>World map</h2>
+      <div id="world-chart">
+        <img src="assets/world.webp" alt="" draggable="false" />
+        <div id="airway">
+          <svg viewBox="0 0 6327 2800" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 2800 Q3100 -60 6327 1600" vector-effect="non-scaling-stroke" />
+          </svg>
+          <button
+            id="flight-pin"
+            aria-label="Open the Heathrow to Newark sighting"
+            title="Heathrow to Newark"
+          >
+            <svg viewBox="-18 -18 36 36" aria-hidden="true">
+              <path
+                d="M-16-1Q-15-3-11-3H-5L3-14H7L3-3L10-2L13-6H16L15 0L16 6H13L10 2L3 3L7 14H3L-5 3H-11Q-15 3-16 1Z"
+              />
+            </svg>
+          </button>
+        </div>
+        <div id="world-pins"></div>
+      </div>
+    </dialog>
     <dialog id="reader" aria-labelledby="story-title">
       <button class="square exit" aria-label="Close sighting" autofocus>
         <svg class="icon"><use href="#close" /></svg>
@@ -317,6 +326,10 @@
       <img src="assets/binoculars.svg" width="65" alt="" />
       <h2 id="about-title">Rob Sightings</h2>
       <p>
+        This map charts the past decade of Rob’s life, from networking in Exeter’s coffee shops to swiping
+        on Hinge over dinner in Derby.
+      </p>
+      <p>
         Rob spent ten years in Exeter and has been in Derby for six months. He visits Woking periodically and
         has landlord duties in Croydon.
       </p>
@@ -328,7 +341,7 @@
       <p>
         The map covers past sightings and places discussed in the reports. Dates refer to the incident or the
         account. Choose Australia or the USA to zoom in. The US map centres on New Jersey.
-        Select the globe for the whole world.
+        Select the globe to open a separate world map.
         Stray too far and the map takes you back to England.
       </p>
       <small

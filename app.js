@@ -8,10 +8,12 @@ const mapArea = $('#atlas'),
   profile = $('.profile')
 const reader = $('#reader'),
   guide = $('#guide'),
+  overview = $('#overview'),
   gallery = $('#gallery')
 const byPlace = (place) => stories.filter((s) => s.place === place)
 const places = [...new Set(stories.map((s) => s.place))]
 const mobile = matchMedia('(max-width:800px), (max-width:960px) and (orientation:portrait)')
+const shortLandscape = matchMedia('(min-width: 550px) and (max-height: 545px) and (orientation: landscape)')
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x))
 const point = (place, extra = '') =>
@@ -29,15 +31,7 @@ let basePage = 'map',
   previewing
 const preview = $('#preview')
 function peek(place) {
-  if (
-    mapArea.classList.contains('overview') ||
-    mobile.matches ||
-    reader.open ||
-    replay.open ||
-    guide.open ||
-    mapArea.hidden
-  )
-    return
+  if (overview.open || mobile.matches || reader.open || replay.open || guide.open || mapArea.hidden) return
   const list = byPlace(place),
     s = list[0]
   if (!s) return
@@ -86,36 +80,53 @@ const pins = [
   ['England', 354, 337, true],
   ['USA', -5850, 1700, true],
   ['Australia', 12030, 7170, true],
-].map(([place, x, y, global = false], index) => {
-  const node = document.createElement('div')
-  node.className = 'marker'
-  node.style.setProperty('--order', index)
-  const entries = byPlace(place)
-  node.innerHTML =
-    '<svg class="lead" aria-hidden="true"><line stroke="#38557a" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 5"/><circle r="3.6" stroke="white" stroke-width="1.6" fill="#355479"/></svg>' +
-    '<button class="spot" aria-label="' +
-    place +
-    ', ' +
-    entries.length +
-    (entries.length === 1 ? ' sighting' : ' sightings') +
-    '"><span class="badge" aria-hidden="true"><svg viewBox="0 0 60 71"><path fill="#fa564b" stroke="white" stroke-width="3" d="M30 69Q2 47 2 30a28 28 0 1 1 56 0Q58 47 30 69Z"/><path fill="#d73e40" d="M30 67Q43 56 51 44Q41 54 30 54Q18 54 9 44Z"/></svg><span class="face"></span></span><span class="place-label">' +
-    place +
-    '</span></button>'
-  $('#places').append(node)
-  const btn = node.querySelector('button')
-  if (!global) mountWalker(node, place)
-  if (place === 'Heathrow') node.classList.add('child')
-  if (place === 'England') {
-    btn.setAttribute('aria-label', 'Return to England')
-    btn.onclick = () => changeZoom(0)
-  } else if (global) {
-    btn.onclick = () => (destination === place ? openStory(entries[0], place) : visit(place))
-  } else hook(btn, () => place)
-  return { global, place, x, y, node, lead: node.querySelector('.lead'), line: node.querySelector('line') }
-})
+]
+  .map(([place, x, y, global = false], index) => {
+    const node = document.createElement('div')
+    node.className = 'marker'
+    node.style.setProperty('--order', index)
+    const entries = byPlace(place)
+    node.innerHTML =
+      '<svg class="lead" aria-hidden="true"><line stroke="#38557a" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 5"/><circle r="3.6" stroke="white" stroke-width="1.6" fill="#355479"/></svg>' +
+      '<button class="spot" aria-label="' +
+      place +
+      ', ' +
+      entries.length +
+      (entries.length === 1 ? ' sighting' : ' sightings') +
+      '"><span class="badge" aria-hidden="true"><svg viewBox="0 0 60 71"><path fill="#fa564b" stroke="white" stroke-width="3" d="M30 69Q2 47 2 30a28 28 0 1 1 56 0Q58 47 30 69Z"/><path fill="#d73e40" d="M30 67Q43 56 51 44Q41 54 30 54Q18 54 9 44Z"/></svg><span class="face"></span></span><span class="place-label">' +
+      place +
+      '</span></button>'
+    $('#places').append(node)
+    const btn = node.querySelector('button')
+    if (!global) mountWalker(node, place)
+    if (place === 'Heathrow') node.classList.add('child')
+    if (global) {
+      // The world overview has its own fixed map. Opening it never changes the main map's camera.
+      const jump = place === 'England' ? node : node.cloneNode(true)
+      jump.style.left = ((x + 14964) / 30960) * 100 + '%'
+      jump.style.top = ((y + 3011.2) / 15490) * 100 + '%'
+      const choice = jump.querySelector('button')
+      choice.setAttribute(
+        'aria-label',
+        place === 'England' ? 'England' : 'Zoom to ' + (place === 'USA' ? 'US East Coast' : place),
+      )
+      choice.onclick = () => {
+        overview.close()
+        visit(place === 'England' ? null : place)
+      }
+      $('#world-pins').append(jump)
+      if (place === 'England') return null
+      btn.onclick = () => openStory(entries[0], place)
+    } else hook(btn, () => place)
+    return { global, place, x, y, node, lead: node.querySelector('.lead'), line: node.querySelector('line') }
+  })
+  .filter(Boolean)
 
-$('#place-count').textContent = pins.length - 1 + ' places'
-hook($('#flight-pin'), () => 'Heathrow')
+$('#place-count').textContent = pins.length + ' places'
+$('#flight-pin').onclick = () => {
+  overview.close()
+  openStory(byPlace('Heathrow')[0], 'Heathrow')
+}
 const layers = [
   { img: $('#britain'), left: -1900, top: -1100, width: 4500, height: 2900 },
   { img: $('#europe'), left: -6200, top: -3010, width: 13400, height: 9600 },
@@ -143,35 +154,11 @@ function drawLand(x, y, w, h, scale) {
       ',' +
       (height * scale) / img.naturalHeight +
       ')'
-  const route = $('#airway')
-  route.hidden = zoom > worldZoom * 2
-  if (!route.hidden) {
-    route.style.left = x - 5850 * scale + 'px'
-    route.style.top = y - 1100 * scale + 'px'
-    route.style.width = 6327 * scale + 'px'
-    route.style.height = 2800 * scale + 'px'
-  }
 }
 for (const { img } of layers)
   img.addEventListener('load', () => {
     if (!mapArea.hidden) renderMap()
   })
-const regions = [
-  ['North America', -8750, 500],
-  ['South America', -4570, 6600],
-  ['Africa', 2200, 4870],
-  ['Asia', 8350, 1420],
-  ['Antarctica', 550, 11700],
-  ['Atlantic Ocean', -2850, 3810, true],
-  ['Indian Ocean', 7420, 6820, true],
-  ['Pacific Ocean', -11400, 5880, true],
-].map(([title, x, y, sea]) => {
-  const label = document.createElement('span')
-  label.textContent = title
-  if (sea) label.classList.add('ocean')
-  $('#world-labels').append(label)
-  return { label, x, y }
-})
 const destinations = {
   USA: {
     title: 'US East Coast',
@@ -332,9 +319,6 @@ function renderDestination(w, h) {
   placeLabels(left, y, w, h, left + px * scale, y + py * scale, pinSize)
   $('#zoom-in').disabled = zoom >= 2.6
   $('#zoom-out').disabled = zoom <= 1
-  $('#world-view').title = 'Show the world'
-  $('#world-view').setAttribute('aria-pressed', 'false')
-  $('#world-view').setAttribute('aria-label', 'Show the world')
 }
 $('#inset').onclick = () => visit('Australia')
 $('#us-inset').onclick = () => visit('USA')
@@ -349,14 +333,13 @@ let scale = 1,
   centreX,
   centreY,
   size,
-  fit,
-  worldZoom = 0.035
+  fit
 function layout() {
   if (mapArea.hidden) return
   stopZoom()
   const w = viewport.clientWidth,
     h = viewport.clientHeight,
-    compact = mobile.matches
+    compact = mobile.matches && !shortLandscape.matches
   const vertical = compact && (h > 530 || w < 590)
   let left = compact ? 0 : profile.offsetLeft + profile.offsetWidth + 6
   let right = compact ? 0 : Math.min(94, w * 0.075)
@@ -372,6 +355,14 @@ function layout() {
   const region = h - bottom - top
   fit = Math.min((w - left - right) / (vertical ? 685 : 690), region / (vertical ? 699 : 723))
   size = clamp(fit * 51, compact ? 33 : 40, compact ? 48 : 68)
+  if (shortLandscape.matches) {
+    centreX = (left + w - 95) / 2
+    centreY = h / 2
+    fit = Math.min((w - left - 95) / 660, h / 660)
+    size = clamp(fit * 51, 29, 36)
+    renderMap()
+    return
+  }
   if (vertical && w < 580) {
     size = clamp(w * 0.095, 31, 42)
     fit = Math.min((w - 14) / 646, (region - 55) / 680)
@@ -394,52 +385,26 @@ function layout() {
     )
   }
 
-  const wasWorld = zoom === worldZoom
-  worldZoom = Math.min((w - 26) / 30960, (h - 38) / 15490) / fit
-  zoom = wasWorld ? worldZoom : Math.max(worldZoom, zoom)
   renderMap()
 }
 function renderMap() {
   const w = viewport.clientWidth,
     h = viewport.clientHeight
-  if (destination) {
-    mapArea.classList.remove('overview', 'full-world')
-    renderDestination(w, h)
-    return
-  }
-  scale = fit * zoom
-  const overview = zoom < 0.8
-  const blend = clamp((1 - zoom) / 0.44, 0, 1)
-  const focus = clamp((worldZoom * 3 - zoom) / (worldZoom * 2), 0, 1)
-  shiftX = clamp(shiftX, -w * 0.78, w * 0.78)
-  shiftY = clamp(shiftY, -h * 0.78, h * 0.78)
-  const x = centreX + (w / 2 - centreX) * blend - (354 + 162 * focus) * scale + shiftX
-  const y = centreY + (h / 2 - centreY) * blend - (337 + 4396.8 * focus) * scale + shiftY
-  mapArea.classList.toggle('overview', overview)
-  mapArea.classList.toggle('full-world', zoom <= worldZoom * 1.14)
+  if (destination) return renderDestination(w, h)
+  // England always uses the fitted scale, including during drag and reset.
+  scale = fit
+  shiftX = clamp(shiftX, -w * 0.24, w * 0.24)
+  shiftY = clamp(shiftY, -h * 0.24, h * 0.24)
+  const x = centreX - 354 * scale + shiftX
+  const y = centreY - 337 * scale + shiftY
   drawLand(x, y, w, h, scale)
-  $('#geography').style.opacity = clamp((zoom - 0.16) / 0.5, 0, 1)
   $('#geography').style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')'
-  const worldButton = $('#world-view')
-  worldButton.title = overview ? 'Return to England' : 'Show the world'
-  worldButton.setAttribute('aria-label', worldButton.title)
-  worldButton.setAttribute('aria-pressed', String(overview))
-  $('#world-labels').hidden = zoom > worldZoom * 4 || w < 665
-  if (!$('#world-labels').hidden)
-    for (const { label, x: lx, y: ly } of regions) {
-      label.style.left = x + lx * scale + 'px'
-      label.style.top = y + ly * scale + 'px'
-    }
-  $('#places').style.setProperty('--size', (overview ? clamp(w / 26, 32, 51) : size) + 'px')
+  $('#places').style.setProperty('--size', size + 'px')
   const narrow = w < 580
   const step = Math.max(size * 1.48, 61)
   for (const p of pins) {
-    p.node.hidden = p.global !== overview
+    p.node.hidden = p.global
     if (p.node.hidden) continue
-    if (p.global && p.place !== 'England') {
-      p.node.querySelector('.place-label').textContent = p.place
-      p.node.querySelector('button').setAttribute('aria-label', 'Zoom to ' + destinations[p.place].title)
-    }
     let dx = 0,
       dy = 0
     const gap = Math.max(0, step - 20 * scale)
@@ -471,6 +436,7 @@ function renderMap() {
       dx = gap + (narrow ? -5 : 4)
       dy = 0.65 * size + (narrow ? 1 : 0)
     }
+    if (shortLandscape.matches && !narrow && (p.place === 'Croydon' || p.place === 'Woking')) dy += 8
     const px = x + p.x * scale + dx,
       py = y + p.y * scale + dy
     p.node.querySelector('button').tabIndex = px < 0 || px > w || py < 0 || py > h ? -1 : 0
@@ -500,14 +466,12 @@ function stopZoom() {
 }
 function changeZoom(factor) {
   if (destination && !factor) return visit(null)
-  if (destination && factor === 'world') visit(null)
-  if (typeof factor === 'number' && factor && !destination) return
+  if (factor && !destination) return
   $('#return-note').hidden = true
   const from = zoom,
     x = shiftX,
     y = shiftY
-  zoomTarget =
-    factor === 'world' ? worldZoom : factor ? clamp((frame ? zoomTarget : zoom) * factor, 1, 2.6) : 1
+  zoomTarget = factor ? clamp((frame ? zoomTarget : zoom) * factor, 1, 2.6) : 1
   const duration = Math.min(780, 260 + Math.abs(Math.log(zoomTarget / from)) * 145)
   const start = performance.now()
   stopZoom()
@@ -542,16 +506,17 @@ function checkBounds() {
     note.hidden = true
   }, 1850)
 }
-$('#world-view').onclick = () => changeZoom((frame ? zoomTarget : zoom) < 0.8 ? 0 : 'world')
+$('#world-view').onclick = () => {
+  unpeek()
+  overview.showModal()
+}
+$('#overview .exit').onclick = () => overview.close()
 $('#reset').onclick = () => changeZoom(0)
 $('#zoom-in').onclick = () => changeZoom(1.4)
 $('#zoom-out').onclick = () => changeZoom(1 / 1.4)
 viewport.onwheel = (e) => {
   e.preventDefault()
-  if (!destination) {
-    if (zoom < 0.8 && e.deltaY < 0) changeZoom(0)
-    return
-  }
+  if (!destination) return
   zoomTo(zoom * Math.exp(-clamp(e.deltaY, -120, 120) * 0.002))
   clearTimeout(recenterTimer)
   recenterTimer = setTimeout(checkBounds, 180)
@@ -809,6 +774,7 @@ function closeStory() {
   }
 }
 function router() {
+  if (overview.open) overview.close()
   unpeek()
   const hash = location.hash.substring(1)
   if (hash === 'derby') {
@@ -869,7 +835,7 @@ $('#about').onclick = () => {
   unpeek()
   guide.showModal()
 }
-for (const d of [reader, guide, replay])
+for (const d of [reader, guide, replay, overview])
   d.addEventListener('click', (e) => {
     const r = d.getBoundingClientRect()
     if (
@@ -878,7 +844,7 @@ for (const d of [reader, guide, replay])
     ) {
       if (d === replay) leaveReplay()
       else if (d === reader) closeStory()
-      else guide.close()
+      else d.close()
     }
   })
 document.querySelectorAll('.random').forEach(
