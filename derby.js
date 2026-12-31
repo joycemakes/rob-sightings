@@ -66,6 +66,14 @@ const derbyEvents = [
     'Rob beams over a plate of duck beside Chris and his steak.',
   ],
   [
+    'Throughout dinner',
+    'Rob goes on Hinge',
+    'Chris had sorted out a table for two. Rob spent the meal swiping on Hinge instead of talking to him. Presumably he was looking for somebody to go out for dinner with.',
+    3,
+    'hinge',
+    'Rob swipes on his phone. Chris gives the camera a knowing look.',
+  ],
+  [
     'At the table',
     'The bread bore',
     'Chris explained that restaurants often buy their bread in. That settled the matter for everyone except Rob, who kept trying to trace this particular loaf back to Tesco.',
@@ -96,6 +104,14 @@ const derbyEvents = [
     4,
     'dinner',
     'Rob points at the peas. Chris rolls his eyes.',
+  ],
+  [
+    'Leaving the restaurant',
+    'The seed oil diagnosis',
+    'On the way out, Rob complained of a headache and blamed seed oils, which he normally avoids. Chris had just sat through the bread inquiry and an itemised audit of his peas. Rob had the headache.',
+    5,
+    'oils',
+    'Rob puts a hand to his temple outside the restaurant. Chris looks on.',
   ],
   [
     '21:59',

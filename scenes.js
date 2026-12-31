@@ -9,6 +9,9 @@ const animations = {
   call: 'Chris handles the call with a smile while Rob sulks on the pavement.',
   loaf: 'Rob examines a slice of bread and waves it at Chris.',
   bursary: 'Rob checks his phone and hugs his wallet.',
+  hinge: 'Rob swipes on his phone while Chris looks at the camera.',
+  oils: 'Rob rubs his temple as the two men leave the restaurant.',
+  salt: 'Rob picks up a burger beside a salt shaker and takes a bite.',
 }
 function mountWalker(node, place) {
   const walker = document.createElement('img')
@@ -28,7 +31,7 @@ function sceneFor(id, description = animations[id]) {
   return `<video class="motion" muted playsinline preload="none" poster="${sceneAsset(id, 'webp')}"
     aria-label="${attr(description)}" src="${sceneAsset(id, 'mp4')}"></video>`
 }
-function mountReportFilm() {
+function mountReportFilm(story) {
   const film = $('.stage .motion')
   const still = $('.stage .picture')
   const toggle = $('.scene-toggle')
@@ -44,7 +47,11 @@ function mountReportFilm() {
   function show(illustration) {
     still.hidden = !illustration
     film.hidden = pause.hidden = illustration
-    toggle.textContent = illustration ? 'Play stop motion' : 'View illustration'
+    toggle.textContent = illustration
+      ? 'Play stop motion'
+      : story.image.startsWith('films/')
+        ? 'View still'
+        : 'View illustration'
     if (illustration) film.pause()
     else play()
     sync()

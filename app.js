@@ -2,6 +2,7 @@
 const $ = (sel) => document.querySelector(sel)
 const icon = (name) => '<svg class="icon" aria-hidden="true"><use href="#' + name + '"/></svg>'
 const art = (item) => 'assets/' + item.image + '.webp' + (item.image === 'call' ? '?v=6' : '')
+const clayArt = (s) => (animations[s.id] ? sceneAsset(s.id, 'webp') : 'assets/clay/' + s.id + '.webp')
 const mapArea = $('#atlas'),
   viewport = $('#viewport'),
   profile = $('.profile')
@@ -45,7 +46,7 @@ function peek(place) {
     s.text.match(/^.{38,104}?[.!?](?= |$)/)?.[0] || s.text.slice(0, 95).replace(/\s+\S*$/, '') + '…'
   preview.innerHTML =
     '<div class="preview-top"><img class="preview-image" src="' +
-    (animations[s.id] ? sceneAsset(s.id, 'webp') : art(s)) +
+    clayArt(s) +
     '" alt=""></div>' +
     '<div class="preview-copy">' +
     point(s.place, list.length > 1 ? list.length + ' sightings' : '') +
@@ -107,6 +108,8 @@ const pins = [
   if (place === 'England') {
     btn.setAttribute('aria-label', 'Return to England')
     btn.onclick = () => changeZoom(0)
+  } else if (global) {
+    btn.onclick = () => (destination === place ? openStory(entries[0], place) : visit(place))
   } else hook(btn, () => place)
   return { global, place, x, y, node, lead: node.querySelector('.lead'), line: node.querySelector('line') }
 })
@@ -169,28 +172,76 @@ const regions = [
   $('#world-labels').append(label)
   return { label, x, y }
 })
-let country = 'Australia'
-function updateInset() {
-  $('#abroad img').src = country === 'Australia' ? 'assets/australia.svg' : 'assets/usa.svg'
-  $('#abroad span').textContent = country
-  $('#swap').title = 'Show ' + (country === 'Australia' ? 'USA' : 'Australia')
-  $('#swap').setAttribute('aria-label', $('#swap').title)
+const destinations = {
+  USA: { title: 'US East Coast', pin: 'New Jersey', file: 'east-coast', point: [0, 0] },
+  Australia: { title: 'Australia', pin: 'Tasmania', file: 'australia-region', point: [188, 260] },
 }
-$('#swap').onclick = () => {
+let destination = null
+function visit(place) {
+  stopZoom()
   unpeek()
-  country = country === 'Australia' ? 'USA' : 'Australia'
-  updateInset()
-  if (!reducedMotion.matches)
-    $('#abroad img').animate(
-      [
-        { transform: 'translateX(15%) rotate(5deg)', opacity: 0.3 },
-        { transform: 'none', opacity: 1 },
-      ],
-      { duration: 290, easing: 'ease-out' },
-    )
+  clearTimeout(recenterTimer)
+  $('#return-note').hidden = true
+  destination = place
+  const area = destinations[place]
+  mapArea.classList.toggle('overseas', !!area)
+  $('#regional').hidden = $('#destination').hidden = !area
+  shiftX = shiftY = 0
+  zoom = zoomTarget = 1
+  if (area) {
+    $('#local-coast').src = 'assets/' + area.file + '.svg'
+    $('#region-heading').textContent = area.title
+    $('#region-count').textContent = byPlace(place).length + ' sightings'
+  }
+  viewport.setAttribute(
+    'aria-label',
+    area
+      ? area.title + '. Use plus and minus to zoom. Home returns to England.'
+      : 'Map centred on England. Select Australia or the USA to zoom in overseas.',
+  )
+  layout()
+  viewport.focus({ preventScroll: true })
 }
-updateInset()
-hook($('#abroad'), () => country)
+function renderDestination(w, h) {
+  const area = destinations[destination]
+  const [px, py] = area.point
+  const us = destination === 'USA'
+  const mobile = w < 640
+  const k = us
+    ? Math.max(w / 1900, Math.min(w / 505, (h - 100) / 540))
+    : Math.min((w - 26) / 700, (h - 126) / 610)
+  const base = Math.max(0.31, k)
+  const top = mobile ? 65 : 28
+  const cx = w / 2
+  const cy = (h + top) / 2
+  scale = base * zoom
+  shiftX = clamp(shiftX, -0.44 * w, 0.44 * w)
+  shiftY = clamp(shiftY, -0.44 * h, 0.44 * h)
+  const left = cx - px * base * (zoom - 1) + shiftX
+  const y = cy - py * base * (zoom - 1) + shiftY
+  $('#local-coast').style.transform =
+    'translate(' + left + 'px,' + y + 'px) scale(' + scale + ') translate(-50%, -50%)'
+  const p = pins.find((p) => p.place === destination)
+  for (const pin of pins) pin.node.hidden = pin !== p
+  p.node.style.left = left + px * scale + 'px'
+  p.node.style.top = y + py * scale + 'px'
+  p.node.querySelector('.place-label').textContent = area.pin
+  p.node.querySelector('button').tabIndex = 0
+  p.node.querySelector('button').setAttribute('aria-label', 'Open ' + destination + ' sightings')
+  p.lead.style.display = 'none'
+  $('#places').style.setProperty('--size', clamp(w / 16, 46, 74) + 'px')
+  $('#zoom-in').disabled = zoom >= 2.6
+  $('#zoom-out').disabled = zoom <= 1
+  $('#world-view').title = 'Show the world'
+  $('#world-view').setAttribute('aria-pressed', 'false')
+  $('#world-view').setAttribute('aria-label', 'Show the world')
+}
+$('#inset').onclick = () => visit('Australia')
+$('#us-inset').onclick = () => visit('USA')
+$('#home-map').onclick = () => visit(null)
+$('#map-tab').addEventListener('click', () => {
+  if (destination || zoom !== 1) visit(null)
+})
 let scale = 1,
   zoom = 1,
   shiftX = 0,
@@ -251,6 +302,11 @@ function layout() {
 function renderMap() {
   const w = viewport.clientWidth,
     h = viewport.clientHeight
+  if (destination) {
+    mapArea.classList.remove('overview', 'full-world')
+    renderDestination(w, h)
+    return
+  }
   scale = fit * zoom
   const overview = zoom < 0.8
   const blend = clamp((1 - zoom) / 0.44, 0, 1)
@@ -280,6 +336,10 @@ function renderMap() {
   for (const p of pins) {
     p.node.hidden = p.global !== overview
     if (p.node.hidden) continue
+    if (p.global && p.place !== 'England') {
+      p.node.querySelector('.place-label').textContent = p.place
+      p.node.querySelector('button').setAttribute('aria-label', 'Zoom to ' + destinations[p.place].title)
+    }
     let dx = 0,
       dy = 0
     const gap = Math.max(0, step - 20 * scale)
@@ -291,7 +351,9 @@ function renderMap() {
     }
     if (p.place === 'Devon') {
       dx = -Math.max(size * 0.82, 58 - 44 * scale)
-      dy = -size * 1.05
+      if (!mobile.matches && w < 940)
+        dx = Math.max(dx, profile.offsetLeft + profile.offsetWidth + 40 - x - p.x * scale)
+      dy = -size * 1.05 - (!mobile.matches && w < 940 ? 17 : 0)
     }
     if (p.place === 'Heathrow') {
       dx = -Math.max(0, Math.max(size * 1.97, 78) - 28 * scale)
@@ -320,16 +382,12 @@ function renderMap() {
     p.lead.lastChild.setAttribute('cx', -dx)
     p.lead.lastChild.setAttribute('cy', -dy)
   }
-  $('#zoom-in').disabled = zoom >= 3.5
-  $('#zoom-out').disabled = zoom <= worldZoom + 1e-7
 }
-function zoomTo(value, x = centreX, y = centreY) {
+function zoomTo(value) {
   stopZoom()
-  const old = zoom
-  zoom = clamp(value, worldZoom, 3.5)
-  shiftX = ((shiftX + centreX - x) * zoom) / old + x - centreX
-  shiftY = ((shiftY + centreY - y) * zoom) / old + y - centreY
-  if (zoom < 0.8 || old < 0.8) shiftX = shiftY = 0
+  if (!destination) return
+  zoom = clamp(value, 1, 2.6)
+  shiftX = shiftY = 0
   unpeek()
   renderMap()
 }
@@ -341,13 +399,15 @@ function stopZoom() {
   frame = 0
 }
 function changeZoom(factor) {
+  if (destination && !factor) return visit(null)
+  if (destination && factor === 'world') visit(null)
+  if (typeof factor === 'number' && factor && !destination) return
   $('#return-note').hidden = true
   const from = zoom,
     x = shiftX,
     y = shiftY
   zoomTarget =
-    factor === 'world' ? worldZoom : factor ? clamp((frame ? zoomTarget : zoom) * factor, worldZoom, 3.5) : 1
-  const ratio = factor && zoomTarget >= 0.8 && from >= 0.8 ? zoomTarget / from : 0
+    factor === 'world' ? worldZoom : factor ? clamp((frame ? zoomTarget : zoom) * factor, 1, 2.6) : 1
   const duration = Math.min(780, 260 + Math.abs(Math.log(zoomTarget / from)) * 145)
   const start = performance.now()
   stopZoom()
@@ -356,8 +416,8 @@ function changeZoom(factor) {
     const progress = reducedMotion.matches ? 1 : clamp((time - start) / duration, 0, 1)
     const eased = 1 - (1 - progress) ** 3
     zoom = progress === 1 ? zoomTarget : from * (zoomTarget / from) ** eased
-    shiftX = x * (1 + (ratio - 1) * eased)
-    shiftY = y * (1 + (ratio - 1) * eased)
+    shiftX = x * (1 - eased)
+    shiftY = y * (1 - eased)
     renderMap()
     frame = progress === 1 ? 0 : requestAnimationFrame(draw)
   }
@@ -367,7 +427,13 @@ let recenterTimer, noteTimer
 function checkBounds() {
   clearTimeout(recenterTimer)
   if (pointers.size || frame || mapArea.hidden) return
-  if (Math.hypot(shiftX / viewport.clientWidth, shiftY / viewport.clientHeight) < 0.38) return
+  const distance = Math.hypot(shiftX / viewport.clientWidth, shiftY / viewport.clientHeight)
+  if (distance < 0.002) return
+  if (destination && distance < 0.32) return
+  if (!destination && distance < 0.22) {
+    changeZoom(0)
+    return
+  }
   changeZoom(0)
   const note = $('#return-note')
   note.hidden = false
@@ -378,12 +444,15 @@ function checkBounds() {
 }
 $('#world-view').onclick = () => changeZoom((frame ? zoomTarget : zoom) < 0.8 ? 0 : 'world')
 $('#reset').onclick = () => changeZoom(0)
-$('#zoom-in').onclick = () => changeZoom(zoom < 0.7 ? 1.9 : 1.4)
-$('#zoom-out').onclick = () => changeZoom(zoom < 0.7 ? 0.53 : 0.7)
+$('#zoom-in').onclick = () => changeZoom(1.4)
+$('#zoom-out').onclick = () => changeZoom(1 / 1.4)
 viewport.onwheel = (e) => {
   e.preventDefault()
-  const rect = viewport.getBoundingClientRect()
-  zoomTo(zoom * Math.exp(-clamp(e.deltaY, -120, 120) * 0.002), e.clientX - rect.left, e.clientY - rect.top)
+  if (!destination) {
+    if (zoom < 0.8 && e.deltaY < 0) changeZoom(0)
+    return
+  }
+  zoomTo(zoom * Math.exp(-clamp(e.deltaY, -120, 120) * 0.002))
   clearTimeout(recenterTimer)
   recenterTimer = setTimeout(checkBounds, 180)
 }
@@ -402,7 +471,7 @@ function dragPoint() {
     : { x: a.x - rect.left, y: a.y - rect.top, d: 0 }
 }
 viewport.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0 || e.target.closest('button')) return
+  if (e.button !== 0 || e.target.closest('button') || frame) return
   stopZoom()
   viewport.setPointerCapture(e.pointerId)
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
@@ -414,7 +483,7 @@ viewport.addEventListener('pointermove', (e) => {
   if (!pointers.has(e.pointerId) || !lastDrag) return
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
   const p = dragPoint()
-  if (p.d && lastDrag.d) zoomTo((zoom * p.d) / lastDrag.d, lastDrag.x, lastDrag.y)
+  if (destination && p.d && lastDrag.d) zoomTo((zoom * p.d) / lastDrag.d)
   shiftX += p.x - lastDrag.x
   shiftY += p.y - lastDrag.y
   lastDrag = p
@@ -431,6 +500,7 @@ function release(e) {
 for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) viewport.addEventListener(ev, release)
 viewport.addEventListener('keydown', (e) => {
   const commands = {
+    Escape: () => changeZoom(0),
     '+': () => changeZoom(1.28),
     '=': () => changeZoom(1.28),
     '-': () => changeZoom(1 / 1.28),
@@ -509,15 +579,12 @@ function drawGallery() {
       query.focus()
     }
 }
+function clayPicture(s, lazy = false) {
+  const alt = attr(animations[s.id] || s.alt)
+  return `<div class="picture clay"><img src="${clayArt(s)}" ${lazy ? 'loading="lazy"' : ''} alt="${alt}"></div>`
+}
 function picture(s, lazy = false) {
-  if (lazy && filter === 'Animated' && animations[s.id])
-    return (
-      '<div class="picture"><img src="' +
-      sceneAsset(s.id, 'webp') +
-      '" loading="lazy" alt="' +
-      attr(animations[s.id]) +
-      '"></div>'
-    )
+  if (lazy) return clayPicture(s, true)
   const pos =
     s.panel == null
       ? ''
@@ -530,7 +597,6 @@ function picture(s, lazy = false) {
     '><img src="' +
     art(s) +
     '"' +
-    (lazy ? ' loading="lazy"' : '') +
     ' alt="' +
     attr(s.alt) +
     '"></div>'
@@ -578,11 +644,11 @@ function showStory(s) {
   $('#page').innerHTML =
     '<div class="report-media"><div class="stage">' +
     picture(s) +
-    scene +
+    (scene || clayPicture(s)) +
     '</div>' +
-    (scene
-      ? '<div class="scene-controls"><button class="scene-toggle"></button><button class="scene-pause"></button></div>'
-      : '') +
+    '<div class="scene-controls"><button class="scene-toggle">View illustration</button>' +
+    (scene ? '<button class="scene-pause"></button>' : '') +
+    '</div>' +
     '</div><div class="story-copy"><div class="file-meta">' +
     stamp +
     '<span>' +
@@ -599,7 +665,18 @@ function showStory(s) {
     '</div><dl class="facts">' +
     rows +
     '</dl>'
-  if (scene) mountReportFilm()
+  if (scene) mountReportFilm(s)
+  else {
+    const original = $('.stage .picture')
+    const clay = $('.stage .clay')
+    const toggle = $('.scene-toggle')
+    original.hidden = true
+    toggle.onclick = () => {
+      original.hidden = !original.hidden
+      clay.hidden = !original.hidden
+      toggle.textContent = original.hidden ? 'View illustration' : 'View clay model'
+    }
+  }
   const label = list === stories ? 'Archive' : history.state?.group || (filter === 'All' ? 'Results' : filter)
   $('#counter').innerHTML =
     '<span>' + label + ' · ' + (list.indexOf(s) + 1) + ' of ' + list.length + '</span>'
@@ -653,6 +730,7 @@ function router() {
     if (!gallery.hidden) drawGallery()
   }
   const all = basePage === 'all'
+  if (!all && !s && destination && location.hash === '#map' && mapArea.hidden) visit(null)
   if (all !== mapArea.hidden) {
     mapArea.hidden = all
     gallery.hidden = !all

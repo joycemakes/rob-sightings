@@ -12,13 +12,13 @@
     <link rel="icon" href="assets/binoculars.svg" type="image/svg+xml" />
 
     <link rel="preload" href="assets/england.svg?v=2" as="image" />
-    <link rel="stylesheet" href="style.css?v=5" />
-    <script src="stories.js?v=6" defer></script>
-    <script src="sounds.js?v=5" defer></script>
+    <link rel="stylesheet" href="style.css?v=9" />
+    <script src="stories.js?v=8" defer></script>
+    <script src="sounds.js?v=9" defer></script>
     <link rel="stylesheet" href="reports.css?v=5" />
-    <script src="scenes.js?v=6" defer></script>
-    <script src="derby.js?v=7" defer></script>
-    <script src="app.js?v=6" defer></script>
+    <script src="scenes.js?v=8" defer></script>
+    <script src="derby.js?v=8" defer></script>
+    <script src="app.js?v=9" defer></script>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" class="sprites" aria-hidden="true">
@@ -120,7 +120,7 @@
           id="viewport"
           tabindex="0"
           role="group"
-          aria-label="World map centred on England. Drag to move or use the arrow keys. Use plus and minus to zoom."
+          aria-label="Map centred on England. Select Australia or the USA to zoom in overseas."
         >
           <img class="basemap" id="britain" src="assets/britain.webp" alt="" draggable="false" />
           <img
@@ -200,17 +200,24 @@
             </button>
           </div>
           <div id="world-labels" aria-hidden="true"></div>
+          <div id="regional" hidden>
+            <img id="local-coast" alt="" draggable="false" />
+          </div>
           <div id="places"></div>
+        </div>
+        <div id="destination" hidden>
+          <button id="home-map"><svg class="icon"><use href="#arrow" /></svg>England</button>
+          <div><strong id="region-heading"></strong><small id="region-count"></small></div>
         </div>
         <div id="return-note" role="status" hidden>That’s far enough. Back to England.</div>
         <aside class="profile" aria-label="Meet Rob">
           <div class="profile-top">
             <img
               class="portrait"
-              src="assets/hero.webp"
+              src="assets/clay/portrait.webp"
               width="1080"
               height="720"
-              alt="A cartoon Rob with his arms folded over his blue jumper."
+              alt="A clay model of Rob with his arms folded over his blue jumper."
             />
           </div>
           <div class="profile-copy">
@@ -232,12 +239,14 @@
           </div>
           <div id="preview" hidden></div>
         </aside>
-        <aside id="inset" aria-label="Overseas sightings">
-          <button id="abroad"><img alt="" width="130" height="105" /><span></span></button>
-          <button class="flip" id="swap" title="Switch country" aria-label="Switch country">
-            <svg class="icon"><use href="#arrow" /></svg>
-          </button>
-        </aside>
+        <button id="us-inset" class="country-box" aria-label="Zoom to the USA East Coast">
+          <img alt="" width="130" height="105" src="assets/usa.svg" />
+          <span>USA<svg class="icon"><use href="#arrow" /></svg></span>
+        </button>
+        <button id="inset" class="country-box" aria-label="Zoom to Australia">
+          <img alt="" width="130" height="105" src="assets/australia.svg" />
+          <span>Australia<svg class="icon"><use href="#arrow" /></svg></span>
+        </button>
         <div class="hint">
           <svg class="icon"><use href="#pointer" /></svg
           ><span>Hover to preview or click a pin to explore</span><span>Tap a pin to explore</span>
@@ -317,7 +326,8 @@
       </p>
       <p>
         The map covers past sightings and places discussed in the reports. Dates refer to the incident or the
-        account. Use the arrow on the small map to switch countries. Select the globe for the whole world.
+        account. Choose Australia or the USA to zoom in. The US map centres on New Jersey.
+        Select the globe for the whole world.
         Stray too far and the map takes you back to England.
       </p>
       <small

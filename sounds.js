@@ -116,10 +116,11 @@
     (e) => {
       const target = e.target.closest('button, a')
       if (!target || target === button || target.disabled || e.ctrlKey || e.metaKey || e.shiftKey) return
-      if (target.matches('.spot, .tile, #abroad, #flight-pin, [href="#derby"]')) play('open')
+      if (target.matches('.spot, .tile, .country-box, #flight-pin, [href="#derby"]')) play('open')
       else if (target.matches('.random')) play('random')
       else if (target.matches('.exit')) play('close')
-      else if (target.matches('#prev, #next, #reset, #swap')) play(target.id)
+      else if (target.matches('#prev, #next, #reset, #home-map'))
+        play(target.id === 'home-map' ? 'reset' : target.id)
       else if (target.matches('#zoom-in, #zoom-out')) play(target.id === 'zoom-in' ? 'next' : 'prev')
       else if (
         target.matches(

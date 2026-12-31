@@ -332,7 +332,7 @@ nav {
   width: 75.4%;
   height: 63.4%;
   border-radius: 50%;
-  background: #ffdc57 url(assets/marker.webp) 50% 0/277% auto;
+  background: #ffdc57 url(assets/clay/marker.webp) center/cover;
   box-shadow: 0 0 0 2px white;
 }
 .place-label {
@@ -1079,80 +1079,64 @@ body:has(dialog[open]) {
   bottom: auto;
   right: var(--edge);
 }
-#inset {
+.country-box {
+  --tile-h: clamp(108px, 17vh, 158px);
   position: absolute;
-  bottom: 26px;
   right: var(--edge);
-  border: 5px solid #fff;
-  border-radius: 21px;
-  overflow: hidden;
+  bottom: 26px;
+  width: clamp(142px, 11vw, 178px);
+  height: var(--tile-h);
   background: #b9e6fa;
+  border: 4px solid white;
+  border-radius: 18px;
+  overflow: hidden;
   box-shadow: var(--shadow);
-  width: clamp(145px, 12.5vw, 192px);
+  display: flex;
+  flex-direction: column;
 }
-#abroad {
-  display: block;
+#us-inset {
+  bottom: calc(38px + var(--tile-h));
+}
+.country-box img {
   width: 100%;
-  text-align: left;
-}
-#abroad img {
+  height: 0;
+  flex: 1;
+  object-fit: contain;
   display: block;
-  height: clamp(103px, 13.5vh, 145px);
-  width: 100%;
-  margin: auto;
-  transition: scale 0.2s;
 }
-#abroad:hover img {
-  scale: 1.055;
-}
-#abroad span {
+.country-box span {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  font: 620 17px/1 var(--heading);
   background: white;
-  color: var(--ink);
-  font: 620 19px/1 var(--heading);
-  padding: 5px 0 0 9px;
-  height: 39px;
+  width: 100%;
+  padding: 5px 2px 1px 7px;
 }
-.flip {
-  position: absolute;
-  right: 4px;
-  bottom: 1px;
-  width: 31px;
-  height: 31px;
-  display: grid;
-  place-items: center;
-  background: var(--pale);
+.country-box span .icon {
   color: var(--blue);
+  background: var(--pale);
   border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  padding: 4px;
 }
-.flip:hover {
+.country-box:hover .icon {
   background: var(--blue);
   color: white;
 }
-.flip .icon {
-  width: 19px;
-}
-#inset button:focus-visible {
-  outline-offset: -3px;
-}
 @media (max-width: 1100px) {
-  .tools,
-  #inset {
-    right: 16px;
-  }
-  #inset {
-    width: 128px;
+  .country-box {
+    right: 14px;
     bottom: 16px;
-    border-width: 4px;
+    width: 120px;
+    --tile-h: clamp(95px, 16vh, 128px);
   }
-  #abroad span {
-    font-size: 16px;
-    padding: 4px 0 0 4px;
-    height: 36px;
+  .country-box span {
+    font-size: 15px;
   }
-  #abroad img {
-    height: 94px;
+  #us-inset {
+    bottom: calc(26px + var(--tile-h));
   }
 }
 @media (max-width: 800px), (max-width: 960px) and (orientation: portrait) {
@@ -1160,64 +1144,63 @@ body:has(dialog[open]) {
     top: 13px;
     right: 12px;
   }
-  #inset {
-    width: 110px;
-    right: 12px;
+  .country-box,
+  #us-inset {
+    right: 10px;
     bottom: calc(var(--profile-bottom, 175px) + 6px);
-    border-radius: 16px;
+    width: 105px;
+    --tile-h: 91px;
+    border-radius: 15px;
+    border-width: 3px;
   }
-  #abroad img {
-    height: 69px;
+  #us-inset {
+    right: auto;
+    left: 10px;
   }
-  #abroad span {
+  .country-box span {
     font-size: 14px;
-    padding-left: 3px;
-    height: 31px;
+    padding: 4px 1px 0 3px;
   }
-  .flip {
-    width: 26px;
-    height: 26px;
-    right: 0;
-    bottom: 0;
-  }
-  .flip .icon {
-    width: 16px;
+  .country-box span .icon {
+    width: 21px;
+    height: 21px;
   }
   .sea.channel {
     display: none;
   }
 }
 @media (max-width: 580px) {
-  #inset {
-    width: 99px;
-    right: 10px;
-    border-width: 3px;
+  .country-box,
+  #us-inset {
+    width: 88px;
+    --tile-h: clamp(60px, 10.6dvh, 91px);
   }
-  #abroad img {
-    height: 59px;
-  }
-  #abroad span {
-    font-size: 13px;
-    padding-left: 2px;
+  .country-box span {
+    font-size: 12px;
   }
   .country {
     font-size: 16px;
   }
 }
 @media (max-height: 610px) and (min-width: 801px) {
-  #inset {
-    width: 114px;
-  }
-  #abroad img {
-    height: 72px;
-  }
-  #abroad span {
-    font-size: 14px;
+  .country-box {
+    width: 111px;
+    --tile-h: 92px;
   }
 }
 @media (max-height: 590px) and (max-width: 800px) and (orientation: landscape) {
-  #inset {
-    bottom: 12px;
+  .country-box,
+  #us-inset {
+    bottom: 10px;
+    width: 82px;
+    --tile-h: 66px;
+  }
+  #us-inset {
+    left: auto;
+    right: 100px;
+  }
+  .country-box span {
+    font-size: 12px;
   }
   .profile {
     left: 12px;
@@ -1304,31 +1287,15 @@ body:has(dialog[open]) {
   }
 }
 @media (max-width: 580px) and (max-height: 740px) {
-  #inset {
-    width: 92px;
-  }
-  #abroad img {
-    height: 48px;
-  }
-  #abroad span {
-    font-size: 12px;
-    height: 26px;
-  }
-  .flip {
-    width: 23px;
-    height: 23px;
-  }
   .place-label {
     font-size: 11.6px;
     padding: 0.4em 0.65em;
   }
 }
 @media (max-width: 580px) and (max-height: 620px) {
-  #inset {
-    width: 86px;
-  }
-  #abroad img {
-    height: 40px;
+  .country-box,
+  #us-inset {
+    width: 80px;
   }
   .place-label {
     font-size: 11px;
@@ -1361,7 +1328,7 @@ body:has(dialog[open]) {
   pointer-events: none;
 }
 .child .face {
-  background: #8dd9ff url(assets/heathrow.webp) 27% 5.7% / 424% auto;
+  background: #8dd9ff url(assets/clay/young.webp) center/cover;
 }
 #airway {
   position: absolute;
@@ -1433,7 +1400,7 @@ body:has(dialog[open]) {
   background: var(--blue);
   color: white;
 }
-.overview #inset,
+.overview .country-box,
 .overview .profile,
 .overview .hint {
   opacity: 0;
@@ -1519,7 +1486,7 @@ body:has(dialog[open]) {
   .spot:not(:hover):not(:focus-visible) .badge {
     animation: bounce 10s calc(var(--order) * -1.18s) ease-in-out infinite;
   }
-  #inset,
+  .country-box,
   .profile,
   .hint {
     transition:
@@ -1626,5 +1593,91 @@ body:has(dialog[open]) {
   #sounds,
   #about {
     width: 29px;
+  }
+}
+
+#atlas:not(.overseas) .tools > div {
+  display: none;
+}
+#atlas.overseas #viewport > :not(#regional, #places),
+#atlas.overseas :is(.hint, .profile, .country-box) {
+  display: none;
+}
+#regional {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#local-coast {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4200px;
+  height: 2300px;
+  max-width: none;
+  transform-origin: 0 0;
+}
+#destination {
+  position: absolute;
+  left: var(--edge);
+  top: 22px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: white;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  padding: 10px 20px 10px 10px;
+}
+#destination strong {
+  display: block;
+  font: 650 23px/1.2 var(--heading);
+}
+#destination small {
+  display: block;
+  font-size: 13px;
+  color: #516785;
+}
+#home-map {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--pale);
+  color: var(--blue);
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-weight: 950;
+}
+#home-map:hover {
+  background: #dcecff;
+}
+#home-map .icon {
+  transform: rotate(180deg);
+}
+.overseas #reset {
+  display: none;
+}
+@media (max-width: 640px) {
+  #destination {
+    left: 10px;
+    top: 12px;
+    gap: 9px;
+    padding: 7px 12px 7px 7px;
+    border-radius: 14px;
+  }
+  #destination strong {
+    font-size: 17px;
+  }
+  #destination small {
+    font-size: 11px;
+  }
+  #home-map {
+    padding: 9px;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .overseas #regional {
+    animation: appear 0.24s ease-out;
   }
 }
