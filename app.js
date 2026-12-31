@@ -1,8 +1,11 @@
 'use strict'
 const $ = (sel) => document.querySelector(sel)
 const icon = (name) => '<svg class="icon" aria-hidden="true"><use href="#' + name + '"/></svg>'
-// These ten stories use their film posters for the gallery and map as well.
-const filmCovers = new Set(['heathrow', 'network', 'flight', 'dinner', 'call', 'loaf', 'bursary', 'hinge', 'oils', 'salt'])
+// Films with a dedicated gallery cover use the original still. The others use their posters.
+const filmCovers = new Set([
+  'heathrow', 'network', 'flight', 'dinner', 'call', 'loaf', 'bursary', 'hinge', 'oils', 'salt',
+  'milk', 'door', 'shoes', 'manhattan', 'gettysburg', 'pizza', 'delaware',
+])
 const clayArt = (s) => (filmCovers.has(s.id) ? sceneAsset(s.id, 'webp') : 'assets/clay/' + s.id + '.webp')
 const mapArea = $('#atlas'),
   viewport = $('#viewport'),
@@ -46,7 +49,7 @@ function peek(place) {
     clayArt(s) +
     '" alt=""></div>' +
     '<div class="preview-copy">' +
-    point(s.place, list.length > 1 ? list.length + ' sightings' : '') +
+    point(s.stop || s.place, list.length > 1 ? list.length + ' sightings' : '') +
     '<h2>' +
     s.title +
     '</h2><p>' +
@@ -166,11 +169,9 @@ for (const { img } of layers)
 const destinations = {
   USA: {
     title: 'US East Coast',
-    pin: 'New Jersey',
     file: 'east-coast',
     point: [0, 0],
     labels: [
-      ['New York', 21, -31, 57, 6],
       ['Philadelphia', -20, 5, -63, 15],
       ['Boston', 127, -109, 12, -9],
       ['Washington DC', -88, 54, -24, 45],
@@ -224,10 +225,10 @@ function prepareLabels(area) {
     return { node, label, x, y, dx, dy, city, width: label.getComputedTextLength() }
   })
 }
-function placeLabels(left, top, w, h, pinX, pinY, size) {
+function placeLabels(left, top, w, h, pinX, pinY, size, obstacles) {
   const k = clamp(scale, 0.81, 1.24)
   const boxes = [
-    [pinX - 1.1 * size, pinY - 1.24 * size, pinX + 1.1 * size, pinY + 0.7 * size],
+    ...(obstacles || [[pinX - 1.1 * size, pinY - 1.24 * size, pinX + 1.1 * size, pinY + 0.7 * size]]),
     [0, 0, w < 640 ? 245 : 380, w < 640 ? 72 : 98],
     [w - (w < 640 ? 60 : 110), 0, w, 185],
   ]
@@ -263,6 +264,55 @@ function placeLabels(left, top, w, h, pinX, pinY, size) {
     }
   }
 }
+// Anchors in east-coast.svg units. Spread the labels out around the close New Jersey stops.
+const eastCoast = [
+  ['Randolph', 1, -38, -1, -1],
+  ['Newark Airport', 15, -30, 0, -1],
+  ['New York', 21, -31, 1, -1],
+  ['Gettysburg', -95, 10, -1, 1],
+  ['Delaware', -31, 50, 0, 1],
+  ['New Jersey', 0, 0, 1, 1],
+].map(([stop, x, y, column, row]) => {
+  const node = pins.find((pin) => pin.place === 'USA').node.cloneNode(true)
+  node.hidden = true
+  const button = node.querySelector('button')
+  node.querySelector('.place-label').textContent = stop
+  node.dataset.stop = stop
+  const entries = () => onMap('USA').filter((story) => story.stop === stop)
+  button.onclick = () => openStory(entries()[0], 'USA')
+  $('#places').append(node)
+  return { node, button, entries, stop, x, y, column, row }
+})
+function renderEastCoast(left, top, w, h) {
+  const short = h < 385
+  const size = short ? 29 : clamp(w / 20, 34, 53)
+  $('#places').style.setProperty('--size', size + 'px')
+  const spread = Math.min(w * 0.31, Math.max(130, 2.8 * size) + scale * 16)
+  const height = short ? 42 : clamp(h * 0.143, 55, 115)
+  const boxes = []
+  for (const { node, button, entries, stop, x, y, column, row } of eastCoast) {
+    const count = entries().length
+    node.hidden = count === 0
+    if (!count) continue
+    const ax = left + x * scale
+    const ay = top + y * scale
+    const px = column ? left + column * Math.max(spread, column * x * scale) : left
+    const py = top + row * Math.max(height, row * y * scale) + (column === 0 ? 0.45 * height * row : 0)
+    node.style.left = px + 'px'
+    node.style.top = py + 'px'
+    button.tabIndex = px < 0 || px > w || py < 0 || py > h ? -1 : 0
+    button.setAttribute('aria-label', stop + ', ' + count + (count === 1 ? ' sighting' : ' sightings'))
+    const lead = node.querySelector('.lead')
+    lead.style.display = 'block'
+    lead.firstChild.setAttribute('x2', ax - px)
+    lead.firstChild.setAttribute('y2', ay - py)
+    lead.lastChild.setAttribute('cx', ax - px)
+    lead.lastChild.setAttribute('cy', ay - py)
+    const half = button.offsetWidth / 2 + 6
+    boxes.push([px - half, py - 1.25 * size, px + half, py + 36], [ax - 7, ay - 7, ax + 7, ay + 7])
+  }
+  return boxes
+}
 let destination = null
 function visit(place) {
   if (place && !onMap(place).length) return
@@ -271,6 +321,7 @@ function visit(place) {
   clearTimeout(recenterTimer)
   $('#return-note').hidden = true
   destination = place
+  for (const stop of eastCoast) stop.node.hidden = true
   const area = destinations[place]
   mapArea.classList.toggle('overseas', !!area)
   $('#regional').hidden = $('#destination').hidden = !area
@@ -298,7 +349,7 @@ function renderDestination(w, h) {
   const us = destination === 'USA'
   const mobile = w < 640
   const k = us
-    ? Math.max(w / 1220, Math.min(w / 505, (h - 100) / 540))
+    ? Math.max(w / 1100, Math.min(w / 320, (h - 75) / 330))
     : Math.min((w - 26) / 700, (h - 126) / 610)
   const base = Math.max(0.31, k)
   const top = mobile ? 65 : 28
@@ -313,7 +364,13 @@ function renderDestination(w, h) {
   $('#local-coast').style.transform =
     'translate(' + left + 'px,' + y + 'px) scale(' + scale + ') translate(-50%, -50%)'
   const p = pins.find((p) => p.place === destination)
-  for (const pin of pins) pin.node.hidden = pin !== p
+  for (const pin of pins) pin.node.hidden = us || pin !== p
+  $('#zoom-in').disabled = zoom >= 2.6
+  $('#zoom-out').disabled = zoom <= 1
+  if (us) {
+    placeLabels(left, y, w, h, 0, 0, 0, renderEastCoast(left, y, w, h))
+    return
+  }
   p.node.style.left = left + px * scale + 'px'
   p.node.style.top = y + py * scale + 'px'
   p.node.querySelector('.place-label').textContent = area.pin
@@ -323,8 +380,6 @@ function renderDestination(w, h) {
   const pinSize = clamp(w / 16, 46, 74)
   $('#places').style.setProperty('--size', pinSize + 'px')
   placeLabels(left, y, w, h, left + px * scale, y + py * scale, pinSize)
-  $('#zoom-in').disabled = zoom >= 2.6
-  $('#zoom-out').disabled = zoom <= 1
 }
 $('#inset').onclick = () => visit('Australia')
 $('#us-inset').onclick = () => visit('USA')
@@ -636,7 +691,7 @@ function drawGallery() {
   const pool = filter === 'All' ? stories : byPlace(filter)
   collection = pool.filter((s) => {
     const line = normal(
-      [s.place, s.title, s.text, reportDate(s), s.category, '#' + s.number, ...s.facts.flat()].join(' '),
+      [s.place, s.stop, s.title, s.text, reportDate(s), s.category, '#' + s.number, ...s.facts.flat()].join(' '),
     )
     return terms.every((term) => line.includes(term))
   })
@@ -652,7 +707,7 @@ function drawGallery() {
           s.id +
           '">' +
           clayPicture(s, true) +
-          point(s.place, '#' + s.number) +
+          point(s.stop || s.place, '#' + s.number) +
           '<h3>' +
           s.title +
           '</h3></a>',
@@ -705,7 +760,12 @@ function showStory(s) {
   const scene = sceneFor(s.id)
   const derby = s.place === 'Derby'
   const stamp = '<span class="ref">#' + s.number + '</span>'
-  const rows = s.facts.map(([label, val]) => '<div><dt>' + label + '</dt><dd>' + val + '</dd></div>').join('')
+  const rows = s.facts
+    .map(([label, value, url]) => {
+      const fact = url ? '<a href="' + attr(url) + '" target="_blank" rel="noopener noreferrer">' + value + '</a>' : value
+      return '<div><dt>' + label + '</dt><dd>' + fact + '</dd></div>'
+    })
+    .join('')
   const cta = derby
     ? '<a href="#derby" class="reconstruct">' +
       icon('receipt') +
@@ -726,7 +786,7 @@ function showStory(s) {
     '<h2 id="story-title">' +
     s.title +
     '</h2>' +
-    point(s.place, date) +
+    point(s.stop || s.place, date) +
     '<p>' +
     s.text +
     '</p>' +

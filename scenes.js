@@ -24,9 +24,9 @@ const animations = {
   truth: 'Rob thinks back to his confession and sheepishly raises a hand beside a closed door.',
   polling: 'Rob looks down at his rosette while his rival celebrates.',
   taco: 'Rob compares his receipt with an enormous taco bowl.',
-  shoes: 'Rob lifts his sandals for a sniff and recoils over the washbasin.',
+  shoes: 'Rob beams as he splashes his foot under the tap in a school washbasin, then gives a thumbs-up.',
   period: 'Rob glances at the classroom clock, covers his face and peeks out again.',
-  door: 'Rob uses his foot to push the door further open.',
+  door: 'Sitting on the toilet, Rob kicks the bathroom door wide open and gives a sinister grin.',
   rebate: 'Rob compares his rail ticket with a photograph of a steak.',
   north: 'Rob turns a map this way and that over a bowl of noodles.',
   alarm: 'Rob flinches as the alarm flashes above his head.',
@@ -50,13 +50,17 @@ const animations = {
   aurora: 'Rob looks up as the southern lights appear above a lake in Tasmania.',
   clerk: 'Rob slides down in his chair between two piles of legal files.',
   electives: 'Rob counts to two on his fingers in front of a graph.',
-  milk: 'Rob sniffs a glass of milk and ends up with a white moustache.',
+  milk: 'Rob takes a sip of milk as the seasons change outside his kitchen window.',
   sandwich: 'Rob nearly falls asleep in his sandwich before jolting awake.',
   walk: 'Rob checks his walking route, glances at a signpost and settles back in his café chair.',
   tea: 'Rob lifts a green teapot and pours himself a cup of tea.',
   rent: 'Rob weighs up a pair of house keys on either side of a globe.',
   wedding: 'Rob leans over to examine the empty seat beside him at a wedding.',
   holiday: 'Rob holds his headphones and rocks back in his chair laughing at his laptop.',
+  manhattan: 'Rob counts his train journeys on his fingers as Manhattan comes into view.',
+  gettysburg: 'Rob nods off over a book in a hotel bathroom.',
+  delaware: 'Rob does a double take at the side of a Delaware road.',
+  pizza: 'Rob gets misty-eyed over a slice of pizza in Randolph.',
 }
 function mountMiniature(node, place) {
   const miniature = { Exeter: 'cafe', Derby: 'swipe', Heathrow: 'stairs', Croydon: 'flat' }[place]
@@ -69,7 +73,7 @@ function mountMiniature(node, place) {
     </picture>`
   }
 }
-const filmRevisions = { call: 6, welcome: 6, walk: 16 }
+const filmRevisions = { call: 6, welcome: 6, walk: 16, door: 17, milk: 17, shoes: 17 }
 function sceneAsset(id, extension) {
   const revision = filmRevisions[id] ? '?v=' + filmRevisions[id] : ''
   return 'assets/films/' + id + '.' + extension + revision

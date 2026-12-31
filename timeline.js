@@ -7,7 +7,7 @@
   const profileHeading = $('#profile-heading')
   const earliest = $('#early-years')
   const all = $('#all-years')
-  const early = (s) => s.place === 'Australia' || s.id === 'heathrow' || s.id === 'taco'
+  const early = (s) => s.place === 'Australia' || s.id === 'heathrow' || (s.place === 'USA' && s.id !== 'sign')
   const yearOf = (s) => Number((s.estimate || s.date).match(/\d{4}/)[0])
   const decade = stories.filter((s) => !early(s))
   const ordered = (pool) => pool.slice().sort((a, b) => yearOf(b) - yearOf(a))
