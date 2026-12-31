@@ -145,6 +145,8 @@ function plan() {
 function updateButtons() {
   const film = $('#shot video')
   const last = stageIndex === derbyEvents.length - 1
+  // Single scenes repeat. The full dinner uses each clip's ended event to advance.
+  film.loop = !running
   $('#run-replay').textContent = running
     ? 'Pause'
     : last
@@ -156,7 +158,7 @@ function updateButtons() {
     'aria-label',
     running ? 'Pause dinner' : last ? 'Replay dinner' : 'Play dinner from this scene',
   )
-  $('#pause-shot').textContent = film.ended ? 'Replay scene' : film.paused ? 'Play scene' : 'Pause scene'
+  $('#pause-shot').textContent = film.paused ? 'Play scene' : 'Pause scene'
   $('#pause-shot').hidden = running || !$('#route-map').hidden || !!film.error
 }
 function stopPlayback() {
@@ -170,8 +172,9 @@ function stopPlayback() {
 }
 function nextFilm() {
   if (!running || !replay.open) return
-  if (stageIndex === derbyEvents.length - 1) stopPlayback()
-  else displayEvent(stageIndex + 1)
+  if (stageIndex < derbyEvents.length - 1) return displayEvent(stageIndex + 1)
+  stopPlayback()
+  if (!reducedMotion.matches && !$('#shot video').error) playFilm()
 }
 function playFilm() {
   const film = $('#shot video')
