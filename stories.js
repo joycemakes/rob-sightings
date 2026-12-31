@@ -5,7 +5,6 @@ const stories = [
     title: 'The £2.75 peas',
     text: 'For most of dinner Rob’s eyes were glued to Hinge. Then the bill came and the tight bastard could suddenly pick out half a portion of minted peas at forty paces. Chris paid the full £2.75 for his peas. He also paid for Rob’s Coke, an item Rob’s forensic examination had somehow missed.',
     alt: 'Rob points at the peas while Chris sits beside him in a striped shirt.',
-    image: 'dinner',
     date: '10 July 2026',
     category: 'Disputed expenditure',
     facts: [
@@ -22,7 +21,6 @@ const stories = [
     title: 'The human roadblock',
     text: 'Chris secured a table with one phone call. The second was to get Rob off the pavement. Halfway there Rob planted himself in the street and refused to budge until Chris rang to say they were still coming. It later emerged that Rob had a perfectly serviceable phone of his own. He needed it for Hinge.',
     alt: 'Chris calmly handles the second call while Rob stands sulking with his arms folded.',
-    image: 'call',
     date: '10 July 2026',
     category: 'Table reservations',
     facts: [
@@ -38,7 +36,6 @@ const stories = [
     title: 'The art of conversation',
     text: 'Chris had travelled to Derby and sorted out a table for two. Rob spent the entire meal swiping on Hinge instead of talking to him. Presumably he was looking for someone to take out to dinner. Anyone wondering what that would be like could have asked Chris.',
     alt: 'Chris gives the camera a knowing look as Rob swipes on his phone.',
-    image: 'films/hinge',
     date: '10 July 2026',
     category: 'Table manners',
     facts: [
@@ -54,7 +51,6 @@ const stories = [
     title: 'The seed oil diagnosis',
     text: 'On the way out Rob complained of a headache and blamed seed oils, which he avoids. Chris had just endured a ten-minute walk with an intermission, a lecture on supermarket bread and a fucking audit of his peas. Apparently Rob was the one with the headache.',
     alt: 'Outside the restaurant, Rob presses a hand to his temple as Chris looks on.',
-    image: 'films/oils',
     date: '10 July 2026',
     category: 'After dinner',
     facts: [
@@ -70,7 +66,6 @@ const stories = [
     title: 'The bread inquiry',
     text: 'Between swipes on Hinge, Rob found time to suggest repeatedly that the bread had come from Tesco. Chris explained that restaurants often buy it in. The man who’d wanted to eat at a kebab chain continued his investigation into the provenance of a fucking slice of bread.',
     alt: 'Rob examines a slice of bread beside a sceptical Chris.',
-    image: 'loaf',
     date: '10 July 2026',
     category: 'Quality control',
     facts: [
@@ -86,7 +81,6 @@ const stories = [
     title: 'The dinner bursary',
     text: 'Someone had put up money for dinner. At 10.32 the next morning Rob announced a forthcoming statement. At 10.12 that night he pronounced the restaurant unworthy of the money. He’d keep it in PayPal for a better occasion or return it. It took the pompous sod eleven hours and forty minutes to say no.',
     alt: 'Rob holds up his phone and clutches a leather wallet.',
-    image: 'bursary',
     date: '11 July 2026',
     category: 'Dinner finance',
     facts: [
@@ -102,7 +96,6 @@ const stories = [
     title: 'The six quarters of the year',
     text: 'As a boy, Rob had to fly between Heathrow and Newark. He found it disorientating. Years later, when somebody said he’d done it every six months, Rob corrected them. Every three months, he said. Six times a year. At the time of this calculation Rob was training to teach maths.',
     alt: 'A young Rob in his blue school jumper holds a boarding card beside his red suitcase at Heathrow.',
-    image: 'heathrow',
     date: 'Childhood',
     estimate: 'c. 1990s',
     category: 'Passenger movements',
@@ -120,7 +113,6 @@ const stories = [
     title: 'The emergency burger',
     text: 'After an interview in central London, Rob went to Starbucks for a burger because he needed salt. A sachet would have dealt with the deficiency. Unfortunately for the burger, Rob was in charge of the diagnosis.',
     alt: 'Rob tackles a cheeseburger beside a salt shaker with Big Ben outside the café window.',
-    image: 'salt',
     date: 'After the interview',
     estimate: 'c. 2023',
     category: 'Catering',
@@ -137,7 +129,6 @@ const stories = [
     title: 'One of only two',
     text: 'Rob turned down a job at Barclays in Woking in 2016. A decade later he could still recall every job offer he’d ever declined. The feat of memory becomes less impressive once you establish there were two.',
     alt: 'Rob politely declines a contract at a bank.',
-    image: 'bank',
     date: '2016',
     category: 'Employment',
     facts: [
@@ -153,7 +144,6 @@ const stories = [
     title: 'Two hours of networking',
     text: 'Rob was terribly busy in Exeter. He spent two hours every afternoon in a coffee shop networking, with an espresso at two and another at three. The staff were paid to talk to him. Somehow Rob had come away with the impression that he was the one at work.',
     alt: 'Rob gestures with a tiny espresso while a barista waits beside his table.',
-    image: 'network',
     date: 'Autumn 2025',
     category: 'Business development',
     facts: [
@@ -169,7 +159,6 @@ const stories = [
     title: 'The 2.54 pm photograph',
     text: 'At 2.54 pm Rob posted a photograph he’d taken of a woman working in the café. A minute later he was rating her looks. Someone pointed out she ought to be able to do her job without being photographed. By 3.19 pm Rob had identified the hero of this story. Himself.',
     alt: 'Rob holds up a phone at a café table.',
-    image: 'camera',
     date: '13 September 2025',
     category: 'Café photography · UTC',
     facts: [
@@ -185,7 +174,6 @@ const stories = [
     title: 'A professional contact',
     text: 'The man behind the counter had left an office job to start an astrology business. He explained to Rob why Neptune wasn’t in Aries. Rob called these encounters networking. The bloke with two jobs was having to explain the sky to him.',
     alt: 'A barista shows Rob an astrological chart across the coffee counter.',
-    image: 'stars',
     date: '8 April 2025',
     category: 'Professional contacts',
     facts: [
@@ -201,7 +189,6 @@ const stories = [
     title: 'First train of the day',
     text: 'Rob caught the first train of the day to a job interview. It broke down, he missed his connection and the interview was off. The disruption stopped short of costing him an afternoon in the Exeter café. His attendance record there remained a credit to him.',
     alt: 'Rob contemplates his ticket and tea beside a stranded train.',
-    image: 'train',
     date: '30 April 2026',
     category: 'Travel disruption',
     facts: [
@@ -217,7 +204,6 @@ const stories = [
     title: 'The nice bit',
     text: 'A colleague mentioned that higher London salaries came with higher living costs. Rob explained that he’d be fine because he owned his dad’s flat in Croydon. He particularly enjoyed how glum the other teachers looked. The nice bit, for the avoidance of doubt, referred to Croydon.',
     alt: 'Landlord Rob examines a comically large bunch of keys.',
-    image: 'keys',
     date: '9 February 2026',
     category: 'Property',
     facts: [
@@ -233,7 +219,6 @@ const stories = [
     title: 'Two hours of crowing',
     text: 'After two hours of crowing from a nearby cockerel, Rob announced he was off to a Sunday interview despite already having a job. “Diamonds are made under this sort of pressure.” At least the cockerel had the decency to leave its own performance unreviewed.',
     alt: 'Rob covers his ears at a window while a cockerel crows on a garden fence.',
-    image: 'rooster',
     date: '12 July 2026',
     category: 'Noise complaints',
     facts: [
@@ -249,7 +234,6 @@ const stories = [
     title: 'Selective hearing',
     text: 'Rob liked the view from the top deck. He counted over three dozen pheasants on the way to school. Then he overheard some pupil gossip and learnt he’d have to report anything similar in future. Faced with the prospect of a minor duty, Rob immediately worked out how to hear less. Downstairs at the front.',
     alt: 'Rob sits downstairs at the front of a bus with a pheasant visible through the window.',
-    image: 'bus',
     date: '9 March 2026',
     category: 'Public transport',
     facts: [
@@ -265,7 +249,6 @@ const stories = [
     title: 'Too lazy to lie',
     text: 'Young Rob took a shit in the shower at a rival college in Australia. He admitted it on the spot. A member of staff argued against expulsion on the grounds that honesty ought to be encouraged. Rob had considered lying and couldn’t be arsed.',
     alt: 'Rob recalls his confession beside a closed door marked with a shower symbol.',
-    image: 'truth',
     date: 'College days',
     estimate: 'c. 2002',
     category: 'Facilities',
@@ -282,7 +265,6 @@ const stories = [
     title: 'The presidential election',
     text: 'Rob narrowly lost the election for college president in Tasmania. He took care to establish that this was before the shower incident. The electorate had reached its decision without the benefit of that information.',
     alt: 'Rob points at himself as another candidate celebrates in the background.',
-    image: 'polling',
     date: 'College days',
     estimate: 'c. 2002',
     category: 'Election result',
@@ -299,7 +281,6 @@ const stories = [
     title: 'Thirteen hours on duty',
     text: 'It took sixteen hours to fly Rob from Los Angeles to Melbourne. He slept for the first thirteen. For once there was a precise record of how far Rob could get in life while doing absolutely bugger all.',
     alt: 'Rob asleep beside an aircraft window above the clouds.',
-    image: 'flight',
     date: 'Los Angeles to Melbourne',
     estimate: 'c. 2008',
     category: 'Long-haul travel',
@@ -316,7 +297,6 @@ const stories = [
     title: 'The $25 taco bowl',
     text: 'When Rob worked at Qdoba he made himself a bowl with double portions of every meat. He doubled the cheese and guacamole too. In 2007 he ordered it as a paying customer and discovered what it cost to feed him. $25.',
     alt: 'Rob looks at the receipt for a mountainous taco bowl.',
-    image: 'taco',
     date: '2007',
     category: 'Staff catering',
     facts: [
@@ -332,7 +312,6 @@ const stories = [
     title: 'A problem with the uniform',
     text: 'Rob rinsed his feet in a school washbasin. Given a night to reflect on what had gone wrong, he identified a serious failing in the staff dress code. It didn’t allow him to wear sandals.',
     alt: 'Rob holds up a pair of sandals beside a running tap.',
-    image: 'shoes',
     date: 'June 2026',
     category: 'Facilities',
     facts: [
@@ -348,7 +327,6 @@ const stories = [
     title: 'Zero out of one',
     text: 'With Year 11 sitting their mocks, Rob had precisely one lesson to observe. He got the period wrong and missed it. He spent the day at a computer preparing other lessons. It takes some doing to manage zero per cent attendance from inside the building.',
     alt: 'Rob checks the clock in an empty classroom.',
-    image: 'period',
     date: '28 January 2026',
     category: 'Timetabling',
     facts: [
@@ -364,7 +342,6 @@ const stories = [
     title: 'Open-door policy',
     text: 'Halfway through a shit at a friend’s house, Rob kicked the bathroom door open from the inside. Forgetting to lock it would have been careless. Rob went to the trouble of making sure it was open.',
     alt: 'Rob nudges a door open with his shoe.',
-    image: 'door',
     date: 'House visit',
     estimate: 'c. 2025',
     category: 'Guest etiquette',
@@ -381,8 +358,6 @@ const stories = [
     title: 'Delay Repay, medium rare',
     text: 'The Exeter train was half an hour late. By the next day Rob had already earmarked the £16.82 he expected in compensation for a steak. It took him rather longer to decide whether money specifically provided for dinner ought to go towards dinner.',
     alt: 'Rob holds his train ticket and imagines a steak.',
-    image: 'journeys',
-    panel: 0,
     date: '8 to 9 July 2026',
     category: 'Rail compensation',
     facts: [
@@ -398,8 +373,6 @@ const stories = [
     title: 'The far north of Wagamama',
     text: 'Rob got as far as Derby, went into Wagamama and remarked on how strange it felt to be in the North. Chris checked a map. Even allowing for the considerable distance Rob had travelled from reality, Derby was still in the Midlands.',
     alt: 'Rob studies a map over a bowl of noodles.',
-    image: 'journeys',
-    panel: 1,
     date: '8 July 2026',
     category: 'Regional geography',
     facts: [
@@ -415,8 +388,6 @@ const stories = [
     title: 'A pressing concern',
     text: 'The fire alarm at Rob’s first Airbnb was beeping. Before getting round to reporting this, Rob had already established that he fancied a Bakewell tart. Possibly three. At least one of the warning systems in the building had his full attention.',
     alt: 'Rob looks up at a beeping ceiling alarm.',
-    image: 'journeys',
-    panel: 2,
     date: '8 July 2026',
     category: 'Accommodation',
     facts: [
@@ -432,8 +403,6 @@ const stories = [
     title: 'Permission to celebrate',
     text: 'Manchester was setting off fireworks. Rob took the trouble to point out that the victory was only a quarter-final. Thousands of people were enjoying themselves and he’d identified a technicality.',
     alt: 'Rob watches fireworks over Manchester.',
-    image: 'journeys',
-    panel: 3,
     date: '11 July 2026',
     category: 'Sporting celebrations',
     facts: [
@@ -449,8 +418,6 @@ const stories = [
     title: 'A favourable verdict',
     text: 'Rob went for lunch at his regular pizza place in Exeter. His review of the tiramisu can be reproduced in a single word. “Slamming.”',
     alt: 'Rob inspects a slice of tiramisu.',
-    image: 'exeter',
-    panel: 0,
     date: '23 January 2026',
     category: 'Restaurant inspection',
     facts: [
@@ -466,8 +433,6 @@ const stories = [
     title: 'A foreign registration',
     text: 'Rob spotted a 1990s Camaro in Exeter. He took the trouble to establish that the plates were from Nebraska. For once, Rob was the person reporting a sighting.',
     alt: 'Rob looks round at an American sports car on an English street.',
-    image: 'exeter',
-    panel: 1,
     date: '27 June 2026',
     category: 'Vehicle sighting',
     facts: [
@@ -483,8 +448,6 @@ const stories = [
     title: 'An English lesson',
     text: 'When he first came to Exeter, Rob tried evening classes in German. A Czech woman explained to him why English speakers struggle with foreign languages. As far as she was concerned, they still had work to do on English.',
     alt: 'Rob looks puzzled by a textbook in a German lesson.',
-    image: 'exeter',
-    panel: 2,
     date: 'Recalled 28 October 2025',
     estimate: 'c. 2016',
     category: 'Adult education',
@@ -501,8 +464,6 @@ const stories = [
     title: 'The three-day plan',
     text: 'Rob reckoned he could clean up Exeter in 72 hours. On his usual coffee-shop timetable the city could expect to lose six of those hours to a man having two espressos a day and calling it networking.',
     alt: 'Rob surveys an Exeter street near a broom and a clock.',
-    image: 'exeter',
-    panel: 3,
     date: '6 October 2025',
     category: 'Civic proposals',
     facts: [
@@ -518,8 +479,6 @@ const stories = [
     title: 'The wrong master’s',
     text: 'Rob wanted an MPhil in philosophy because he liked the idea of one long dissertation. Exeter offered an MA. He enrolled and ran straight into the one thing he’d hoped a further degree would spare him. Having to turn up to classes.',
     alt: 'Rob faces a pile of books at university.',
-    image: 'academic',
-    panel: 0,
     date: 'Recalled 2 September 2025',
     estimate: 'c. 2017',
     category: 'Higher education',
@@ -536,8 +495,6 @@ const stories = [
     title: 'Vacancy in Exeter',
     text: 'Rob offered Chris his spare room in Exeter. Chris had the good sense to consider the job prospects before moving and declined. Rob’s own approach to the local labour market involved spending two hours a day in a coffee shop.',
     alt: 'Rob presents a spare bedroom and key.',
-    image: 'academic',
-    panel: 1,
     date: 'Recalled 16 September 2025',
     estimate: 'c. 2019',
     category: 'Accommodation',
@@ -554,8 +511,6 @@ const stories = [
     title: 'Newcastle via California',
     text: 'Rob liked trains enough to consider riding one to the end of the line and straight back for the pleasure of it. He priced up a visit from Exeter to Newcastle and complained he could get from Newark to Los Angeles and back for less.',
     alt: 'Rob compares two tickets beside a train.',
-    image: 'academic',
-    panel: 2,
     date: '15 August 2025',
     category: 'Fare comparison',
     facts: [
@@ -571,8 +526,6 @@ const stories = [
     title: 'The Greek platter',
     text: 'On Rob’s first night in Exeter, Chris joined him for a Greek platter. Chris liked the food and had one practical observation about the quantity. A platter for two is a perfectly reasonable order until you know who the second person is.',
     alt: 'Rob faces an enormous Greek sharing platter.',
-    image: 'academic',
-    panel: 3,
     date: 'Recalled 8 December 2025',
     estimate: 'c. 2016',
     category: 'Welcome dinner',
@@ -589,8 +542,6 @@ const stories = [
     title: 'The underwater railway',
     text: 'After three weeks on replacement buses, Rob could explain the flood damage on the Barnstaple line right down to the river conditions preventing divers from inspecting the bridges. His review of the bus service was rather shorter. “Miserable.”',
     alt: 'Rob waits for a replacement coach in the rain.',
-    image: 'devon',
-    panel: 0,
     date: '14 February 2026',
     category: 'Rail replacement',
     facts: [
@@ -606,8 +557,6 @@ const stories = [
     title: 'One passenger too many',
     text: 'Rob spent part of a bus journey worrying about a bee. With every passing second, he reasoned, the bus was taking it further from its hive. He had no idea where the bee had got on.',
     alt: 'Rob watches a bee by the bus window.',
-    image: 'devon',
-    panel: 1,
     date: '17 June 2026',
     category: 'Passenger welfare',
     facts: [
@@ -623,8 +572,6 @@ const stories = [
     title: 'Voluntary detention',
     text: 'Once Rob discovered the detention room had air conditioning, he spent all but one period in it. A pupil had worked out how to get sent there for the same reason. Of the two of them, only the pupil had needed to do anything to earn his place.',
     alt: 'Rob enjoys the cool air in an empty detention room.',
-    image: 'devon',
-    panel: 2,
     date: '24 June 2026',
     category: 'Temperature control',
     facts: [
@@ -640,8 +587,6 @@ const stories = [
     title: 'The new head coach',
     text: 'The PE department asked Rob to teach American football to a group of rugby players. They carried on after the ball was dead and edged it forward between downs. The next request was basketball. Rob now had to find out how to coach basketball.',
     alt: 'Rob holds an American football on a Devon sports field.',
-    image: 'devon',
-    panel: 3,
     date: '22 March 2026',
     category: 'Physical education',
     facts: [
@@ -657,8 +602,6 @@ const stories = [
     title: 'The hexagonal tie',
     text: 'Rob asked a fellow maths teacher whether the hexagons on his tie were a reference to a game. The teacher had simply chosen the ugliest tie he owned. Rob started to tell him about the day he’d been told to wear one. Apparently the entire school knew.',
     alt: 'Rob looks at an extraordinarily colourful hexagonal tie.',
-    image: 'school',
-    panel: 0,
     date: '1 June 2026',
     category: 'Dress code',
     facts: [
@@ -674,8 +617,6 @@ const stories = [
     title: 'Victory over the necktie',
     text: 'In a heatwave the school suspended its tie rule. Rob declared a personal victory, then declared it again in capital letters. The weather had done all the work.',
     alt: 'Rob celebrates the suspension of the tie rule.',
-    image: 'school',
-    panel: 1,
     date: '22 June 2026',
     category: 'Dress code',
     facts: [
@@ -691,8 +632,6 @@ const stories = [
     title: 'A disgusting act of kindness',
     text: 'A colleague got up at 4.45 am to make his wife a coffee before work, then went back to bed. Rob and two others pulled identical faces of disgust. Until that morning Rob had managed to associate coffee with practically every human activity except doing somebody else a favour.',
     alt: 'Rob looks horrified at an early coffee and an alarm clock.',
-    image: 'school',
-    panel: 2,
     date: '5 February 2026',
     category: 'Staff relations',
     facts: [
@@ -708,8 +647,6 @@ const stories = [
     title: 'A prepared statement',
     text: 'Rob rehearsed the wording of his warning and the instruction to go to detention. He gave his first proper detention the following day. The class took about fifteen seconds to resume talking. He’d spent longer practising the warning than it took to wear off.',
     alt: 'Rob practises his stern schoolteacher expression at a mirror.',
-    image: 'school',
-    panel: 3,
     date: '4 to 5 February 2026',
     category: 'Rehearsals',
     facts: [
@@ -725,8 +662,6 @@ const stories = [
     title: 'The other Rob',
     text: 'Little Rob objected to his nickname. Somebody suggested calling the pair Gentlemanly Rob and Ungentlemanly Rob. Little Rob duly became Gentlemanly Rob. Big Rob kept his old name. By then the word “ungentlemanly” would have told people less about his behaviour than the word “Rob”.',
     alt: 'Rob watches a smaller gentleman tip his hat.',
-    image: 'tasmania',
-    panel: 0,
     date: 'Recalled 11 September 2025',
     estimate: 'c. 2009',
     category: 'Naming conventions',
@@ -743,8 +678,6 @@ const stories = [
     title: 'Limited visibility',
     text: 'Rob once saw the southern lights from Tasmania. In a rare concession to understatement he qualified the sighting with the words “very faintly”.',
     alt: 'Rob looks up at faint green lights in a Tasmanian night sky.',
-    image: 'tasmania',
-    panel: 1,
     date: 'Recalled 6 October 2025',
     estimate: 'c. 2011',
     category: 'Celestial sightings',
@@ -761,8 +694,6 @@ const stories = [
     title: 'A reference in full',
     text: 'A friend leaving a solicitor’s office in Hobart asked Rob whether he wanted the job. Rob got it and stayed for three years. Even in Rob’s own account, his employer’s enthusiasm peaked at “He tolerated me.”',
     alt: 'Rob sits in a law office behind a stack of files.',
-    image: 'tasmania',
-    panel: 2,
     date: 'Recalled 27 August 2025',
     estimate: 'c. 2012',
     category: 'Employment',
@@ -779,8 +710,6 @@ const stories = [
     title: 'Nearly an economist',
     text: 'Rob announced that he’d been two electives short of an economics degree in Tasmania. Within one reply the group had recommended him for chairman of the US Federal Reserve. His subsequent handling of the dinner bursary gives some idea of how long an interest rate decision might take.',
     alt: 'Rob holds up two fingers by a graph.',
-    image: 'tasmania',
-    panel: 3,
     date: '21 July 2026',
     category: 'Higher education',
     facts: [
@@ -796,8 +725,6 @@ const stories = [
     title: 'The milk sommelier',
     text: 'Rob declared that drinking a pint of whole, unhomogenised Jersey milk from a local farm was the best part of his day. By the end of the discussion he’d appointed himself milk sommelier. Give him a glass of something and ten minutes and he’ll have a job title for it.',
     alt: 'Rob inspects a glass of milk.',
-    image: 'kitchen',
-    panel: 0,
     date: '29 July 2025',
     category: 'Breakfast',
     facts: [
@@ -813,8 +740,6 @@ const stories = [
     title: 'A time-saving sandwich',
     text: 'With a submission looming, Rob went back to eating bread. Making sandwiches would save valuable time on cooking. Eating them made him sleepy. Even a sandwich could get Rob out of doing the work.',
     alt: 'Rob nods off over a sandwich and an open laptop.',
-    image: 'kitchen',
-    panel: 1,
     date: '14 July 2025',
     category: 'Time management',
     facts: [
@@ -830,8 +755,6 @@ const stories = [
     title: 'Six miles for a coffee shop',
     text: 'Rob walked three miles to a little café and three miles back. He was so encouraged by this that he began contemplating the full nine miles. Preparations for the return leg were well advanced. He’d get the bus.',
     alt: 'Rob checks a walking route outside a café.',
-    image: 'kitchen',
-    panel: 2,
     date: '6 April 2026',
     category: 'Outdoor pursuits',
     facts: [
@@ -847,8 +770,6 @@ const stories = [
     title: 'The soft landing',
     text: 'After two espressos, Rob spent about an hour getting through three cups’ worth of green tea. After dinner he had three cups of white tea. He called this a soft landing. Heathrow gets actual planes down with considerably less fucking about.',
     alt: 'Rob pours evening tea from a green pot.',
-    image: 'kitchen',
-    panel: 3,
     date: '9 September 2025',
     category: 'Beverage schedule',
     facts: [
@@ -864,8 +785,6 @@ const stories = [
     title: 'What star sign is New Jersey?',
     text: 'Rob wanted to know if he could enter 24 June 1664 into an online birth chart calculator as New Jersey’s birthday. Someone suggested researching the time of birth. At this point Rob conceded that the matter was beyond him.',
     alt: 'Rob studies a birth chart on his laptop.',
-    image: 'elsewhere',
-    panel: 0,
     date: '17 September 2025',
     category: 'Astrology',
     facts: [
@@ -881,8 +800,6 @@ const stories = [
     title: 'The international rent exchange',
     text: 'Rob proposed letting Chris live rent-free in London. He then asked whether that entitled him to free accommodation in Auckland at somebody else’s expense. Three people out of five voted in favour of Rob’s innovative scheme for doing a favour and invoicing a third party.',
     alt: 'Rob holds up two keys beside a globe.',
-    image: 'elsewhere',
-    panel: 1,
     date: '8 February 2026',
     category: 'Housing proposals',
     facts: [
@@ -898,8 +815,6 @@ const stories = [
     title: 'A seat becomes available',
     text: 'A woman at Rob’s table finished her dinner and refused to sit with the group for the rest of the wedding. Rob supplied the reason himself. “Because of me.” The catering had managed to keep her there for an entire meal. It deserved a fucking medal.',
     alt: 'An empty chair beside Rob at a wedding reception.',
-    image: 'elsewhere',
-    panel: 2,
     date: 'Recalled 8 September 2025',
     estimate: 'c. 2022',
     category: 'Seating arrangements',
@@ -916,8 +831,6 @@ const stories = [
     title: 'The first holiday in nine years',
     text: 'Rob listed everything he’d managed in nine days and announced that he was about to take his first proper holiday since starting his degree in 2017. A brief clarification about which degree followed. Then he reported himself ready for Minecraft.',
     alt: 'Rob settles down with a laptop and headphones.',
-    image: 'elsewhere',
-    panel: 3,
     date: '12 July 2026',
     category: 'Annual leave',
     facts: [

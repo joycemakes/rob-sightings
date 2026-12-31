@@ -1,7 +1,6 @@
 'use strict'
 const $ = (sel) => document.querySelector(sel)
 const icon = (name) => '<svg class="icon" aria-hidden="true"><use href="#' + name + '"/></svg>'
-const art = (item) => 'assets/' + item.image + '.webp' + (item.image === 'call' ? '?v=6' : '')
 const clayArt = (s) => (animations[s.id] ? sceneAsset(s.id, 'webp') : 'assets/clay/' + s.id + '.webp')
 const mapArea = $('#atlas'),
   viewport = $('#viewport'),
@@ -658,9 +657,9 @@ function drawGallery() {
           '<a class="tile" href="#sighting/' +
           s.id +
           '">' +
-          picture(s, true) +
+          clayPicture(s, true) +
           (animations[s.id] ? '<span class="action-tag">Animated</span>' : '') +
-          point(s.place, 'Report ' + s.number) +
+          point(s.place, '#' + s.number) +
           '<h3>' +
           s.title +
           '</h3></a>',
@@ -680,33 +679,13 @@ function clayPicture(s, lazy = false) {
   const alt = attr(animations[s.id] || s.alt)
   return `<div class="picture clay"><img src="${clayArt(s)}" ${lazy ? 'loading="lazy"' : ''} alt="${alt}"></div>`
 }
-function picture(s, lazy = false) {
-  if (lazy) return clayPicture(s, true)
-  const pos =
-    s.panel == null
-      ? ''
-      : ' style="--x:' + (-0.5 - (s.panel % 2) * 50) + '%;--y:' + (-0.5 - Math.floor(s.panel / 2) * 50) + '%"'
-  return (
-    '<div class="picture' +
-    (pos ? ' sheet' : '') +
-    '"' +
-    pos +
-    '><img src="' +
-    art(s) +
-    '"' +
-    ' alt="' +
-    attr(s.alt) +
-    '"></div>'
-  )
-}
-
 query.oninput = drawGallery
 function openStory(s, group) {
   if (!s) return
   unpeek()
   history.pushState({ from: basePage, group, internal: true }, '', '#sighting/' + s.id)
   router()
-  window.robVoice?.play(s.id, $('#page .stage'))
+  window.robVoice?.story(s.id, $('#page .stage'))
 }
 $('#stories').onclick = (e) => {
   const a = e.target.closest('a')
@@ -732,7 +711,7 @@ function showStory(s) {
   document.title = s.title + ' | Rob Sightings'
   const scene = sceneFor(s.id)
   const derby = s.place === 'Derby'
-  const stamp = '<span class="ref">Incident ' + s.number + '</span>'
+  const stamp = '<span class="ref">#' + s.number + '</span>'
   const rows = s.facts.map(([label, val]) => '<div><dt>' + label + '</dt><dd>' + val + '</dd></div>').join('')
   const cta = derby
     ? '<a href="#derby" class="reconstruct">' +
@@ -744,12 +723,8 @@ function showStory(s) {
   const date = reportDate(s)
   $('#page').innerHTML =
     '<div class="report-media"><div class="stage">' +
-    picture(s) +
     (scene || clayPicture(s)) +
-    '</div>' +
-    '<div class="scene-controls"><button class="scene-toggle">View illustration</button>' +
-    (scene ? '<button class="scene-pause"></button>' : '') +
-    '</div>' +
+    '<button type="button" class="hear-rob" aria-label="Hear Rob" title="Hear Rob"></button></div>' +
     '</div><div class="story-copy"><div class="file-meta">' +
     stamp +
     '<span>' +
@@ -766,18 +741,9 @@ function showStory(s) {
     '</div><dl class="facts">' +
     rows +
     '</dl>'
-  if (scene) mountReportFilm(s)
-  else {
-    const original = $('.stage .picture')
-    const clay = $('.stage .clay')
-    const toggle = $('.scene-toggle')
-    original.hidden = true
-    toggle.onclick = () => {
-      original.hidden = !original.hidden
-      clay.hidden = !original.hidden
-      toggle.textContent = original.hidden ? 'View illustration' : 'View clay model'
-    }
-  }
+  mountReportFilm(s)
+  const stage = $('#page .stage')
+  stage.querySelector('.hear-rob').onclick = () => window.robVoice?.story(s.id, stage, true)
   const label =
     list === stories
       ? 'Archive'
@@ -786,7 +752,7 @@ function showStory(s) {
         : history.state?.group || (filter === 'All' ? 'Results' : filter)
   $('#prev').disabled = $('#next').disabled = list.length < 2
   $('#counter').innerHTML =
-    '<span>' + label + ' · ' + (list.indexOf(s) + 1) + ' of ' + list.length + '</span>'
+    '<span class="collection-name">' + label + ' ·&nbsp;</span>' + (list.indexOf(s) + 1) + ' of ' + list.length
   if (!reader.open) reader.showModal()
   reader.scrollTop = 0
   $('#page').scrollTop = 0
@@ -798,7 +764,7 @@ function step(delta) {
   const s = list[(index + delta + list.length) % list.length]
   history.replaceState(history.state, '', '#sighting/' + s.id)
   showStory(s)
-  window.robVoice?.play(s.id, $('#page .stage'))
+  window.robVoice?.story(s.id, $('#page .stage'))
   if (!reducedMotion.matches)
     $('#page').animate(
       [

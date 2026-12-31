@@ -35,35 +35,28 @@ function sceneFor(id, description = animations[id]) {
 }
 function mountReportFilm(story) {
   const film = $('.stage .motion')
-  const still = $('.stage .picture')
-  const toggle = $('.scene-toggle')
   const pause = $('.scene-pause')
+  pause.hidden = !film
+  pause.onclick = null
+  if (!film) return
   film.loop = true
   film.muted = true
   function sync() {
-    pause.textContent = film.paused ? 'Resume' : 'Pause'
+    if (!film.isConnected) return
+    const action = film.paused ? 'Play' : 'Pause'
+    pause.title = action + ' animation'
+    pause.setAttribute('aria-label', pause.title)
+    pause.innerHTML = icon(film.paused ? 'play-film' : 'pause-film')
   }
   function play() {
     film.play().catch(sync)
   }
-  function show(illustration) {
-    still.hidden = !illustration
-    film.hidden = pause.hidden = illustration
-    toggle.textContent = illustration
-      ? 'Play stop motion'
-      : story.image.startsWith('films/')
-        ? 'View still'
-        : 'View illustration'
-    if (illustration) film.pause()
-    else play()
-    sync()
-  }
   film.onpause = film.onplay = sync
   film.onerror = () => {
-    show(true)
-    toggle.parentElement.hidden = true
+    if (!film.isConnected) return
+    pause.hidden = true
+    film.outerHTML = clayPicture(story)
   }
-  toggle.onclick = () => show(!film.hidden)
   pause.onclick = () => {
     if (film.paused) {
       play()
@@ -73,5 +66,6 @@ function mountReportFilm(story) {
       window.robVoice?.pause()
     }
   }
-  show(reducedMotion.matches)
+  sync()
+  if (!reducedMotion.matches) play()
 }

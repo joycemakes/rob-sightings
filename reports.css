@@ -103,12 +103,6 @@
   height: auto;
   display: block;
 }
-#page .picture.sheet img,
-.tile .picture.sheet img {
-  width: 204%;
-  max-width: none;
-  transform: translate(var(--x), var(--y));
-}
 #reader,
 #replay {
   width: min(936px, 95vw);
@@ -154,14 +148,35 @@
   text-wrap: balance;
   pointer-events: none;
 }
-.voice-caption strong {
-  font-size: 12px;
-  color: #ffda63;
-  margin-right: 6px;
-  white-space: nowrap;
+.voice-caption.thought {
+  color: var(--ink);
+  background: #fffbec;
+  border-radius: 21px;
+  padding: 8px 15px;
+  box-shadow: 0 2px 10px #33231b30;
+}
+.thought::before,
+.thought::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+  box-shadow: 0 1px 3px #33231b25;
+}
+.thought::before {
+  width: 11px;
+  height: 11px;
+  left: 65%;
+  top: -13px;
+}
+.thought::after {
+  width: 6px;
+  height: 6px;
+  left: calc(65% + 10px);
+  top: -21px;
 }
 .voice-caption small {
-  color: #e0edff;
+  color: #ffda63;
   font-size: 11px;
   font-weight: 800;
 }
@@ -179,12 +194,8 @@ dialog #sounds {
   color: #204fba;
   border-radius: 50%;
 }
-.scene-controls #sounds,
 .film-tools #sounds {
   order: 1;
-}
-.scene-controls #sounds {
-  margin-left: auto;
 }
 .film-tools #pause-shot {
   margin-left: auto;
@@ -247,6 +258,11 @@ dialog #sounds {
     font-size: 13px;
     padding: 5px 9px;
   }
+  #museum-display .voice-caption.thought {
+    position: relative;
+    inset: auto;
+    margin-top: 5px;
+  }
   #museum-display .voice-caption {
     position: static;
     transform: none;
@@ -265,13 +281,8 @@ dialog #sounds {
     height: 30px;
     font-size: 15px;
   }
-  .scene-controls,
   .film-tools {
     gap: 4px;
-  }
-  .scene-controls .scene-toggle,
-  .scene-controls .scene-pause {
-    padding-inline: 8px;
   }
   #museum-film .icon,
   #next-exhibit .icon {
@@ -290,22 +301,41 @@ dialog #sounds {
   width: 100%;
   height: 100%;
 }
-.scene-controls {
-  margin-top: 10px;
-  gap: 8px;
-  justify-content: flex-start;
+.hear-rob {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
 }
-.scene-controls button {
-  font-size: 13px;
-  line-height: 1.4;
-  font-weight: 900;
-  background: #edf4ff;
-  color: #1a51b4;
-  border-radius: 9px;
-  padding: 8px 13px;
+.hear-rob:focus-visible {
+  outline: 3px solid #ffda63;
+  outline-offset: -5px;
 }
-.scene-controls button:hover {
+#reader .scene-controls {
+  gap: 7px;
+}
+#reader .scene-pause {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--pale);
+  color: #204fba;
+  font-size: 14px;
+}
+#reader .scene-controls button:hover {
   background: #d3e5ff;
+}
+#reader #counter {
+  margin-right: 9px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 480px) {
+  #reader #counter .collection-name {
+    display: none;
+  }
 }
 #page .story-copy {
   grid-area: 1/2/3/3;
@@ -435,9 +465,6 @@ dialog #sounds {
   }
   .stage {
     border-radius: 0;
-  }
-  .scene-controls {
-    margin: 11px 16px 0;
   }
   #page .story-copy {
     padding: 16px 18px 0;
@@ -1002,9 +1029,6 @@ body:has(dialog[open]) #atlas::before {
   }
   .facts {
     margin-top: 11px;
-  }
-  .scene-controls button {
-    padding: 6px 12px;
   }
   #reader footer .square {
     height: 37px;

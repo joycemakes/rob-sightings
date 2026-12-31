@@ -62,7 +62,10 @@ function inspectExhibit(i, speak = true) {
     button.classList.toggle('inspected', viewedExhibits.has(n))
   }
   // These objects have a second quote to discover away from the film.
-  const voice = { duck: 'steak', dinner: 'money', bursary: 'receipt' }[key] || key
+  const voice = {
+    hinge: 'swiping', loaf: 'tesco', duck: 'steak', cola: 'drink',
+    dinner: 'money', bursary: 'receipt', oils: 'headache', call: 'booking',
+  }[key]
   if (speak) window.robVoice?.play(voice, body)
   $('#next-exhibit').innerHTML = 'Next exhibit ' + icon('arrow')
   $('#exhibit-status').textContent =

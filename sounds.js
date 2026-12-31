@@ -87,6 +87,85 @@
     keys: ['The nice bit.'],
     clerk: ['He tolerated me.'],
     feet: ['Feet got a bit hot, so cooled them off in the restaurant.'],
+    camera: ['I’ve started to realise that part of my hero’s journey is my realising that I’m American.'],
+    stars: ['Like, he said Neptune isn’t in Aries.'],
+    door: ['I need, like, an astronaut urine system.', '5 Jan 2026'],
+    camaro: ['Saw a nineties Camaro with Nebraska plates in Exeter today.'],
+    german: ['I know what a noun is, verb and adverb.'],
+    masters: ['So I said, fine, I’ll just do the M.A.'],
+    spare: ['I offered Chris to move into the spare room at my place.'],
+    tickets: ['I would get on a train just to ride it and turn around if it wasn’t so expensive.'],
+    platter: ['Chris and I got this Greek platter.'],
+    flood: ['So for the last three weeks it’s been bus replacements, which are miserable.'],
+    coach: ['So I need to figure out how to coach basketball.'],
+    tie: ['On my first day the head teacher told me to wear a tie.'],
+    early: ['Met a new level of wife guy today.'],
+    rehearsal: ['I gave out a lot of warnings.'],
+    names: ['So he became Gentlemanly Rob and I remained Big Rob.'],
+    electives: ['I’m two electives away from having an economics degree in Tasmania.'],
+    milk: ['I am like a milk sommelier at this point.'],
+    walk: ['I think I can do the full nine-mile walk and get the bus back.'],
+    tea: ['Helps me land softly.'],
+    rent: ['I’m going to move to Auckland once I’ve done my year of teaching and we’re going to become best bros.', '29 Dec 2025'],
+    wedding: ['Because of me.'],
+    holiday: ['Now, it’s time for a well-earned rest.'],
+  }
+
+  // The clay character's imaginary thoughts have a separate visual treatment.
+  const thoughts = {
+    phone: 'Ask if they do collection. As in, can they come and collect me?',
+    welcome: 'I’m the ‘we’. He did the ringing.',
+    swiping: 'I’ve put ‘good listener’. What did you say, Chris?',
+    tesco: 'I’d recognise that loaf anywhere. We go to the same Tesco.',
+    drink: 'I’ve completely given up buying Coke. Chris bought this one.',
+    headache: 'Has somebody cooked the lighting in sunflower oil?',
+    booking: 'Ring them again. They might think we’ve arrived and gone home.',
+    peas: 'I had one pea. I’m prepared to round that up to two.',
+    window: 'When I said I wanted a window seat, I meant in the house.',
+    burger: 'Is there a low-burger way of getting the same amount of salt?',
+    coffee: 'I’ve got a meeting at three with the coffee I ordered at two.',
+    snooze: 'Is there a snooze button on the actual bird?',
+    passive: 'It says ‘passive income’. Why am I on a train?',
+    podcast: 'I had to pause my podcast. The Year Elevens were doing a better one.',
+    branch: 'They wanted me in the branch during opening hours.',
+    double: 'I asked for double everything. I was quite clear that didn’t include the price.',
+    alibi: 'I did have an alibi. It involved going upstairs to get it.',
+    invoice: 'I’ve done you a favour, Chris. Who do I invoice in New Zealand?',
+    buzz: 'Has anybody pressed the bell for that bee?',
+    cow: 'I’m getting grass. Quite a strong hint of cow.',
+    rockets: 'Save a couple. I’ve got an interview in the morning.',
+    busback: 'I’ve done the nine miles on Google Maps. It’s mainly scrolling.',
+    alarmclock: 'I set an alarm for half seven to see if I felt like getting up. I didn’t.',
+  }
+  const alternatives = {
+    dinner: 'peas',
+    heathrow: 'window',
+    salt: 'burger',
+    network: 'coffee',
+    rooster: 'snooze',
+    keys: 'passive',
+    bus: 'podcast',
+    bank: 'branch',
+    taco: 'double',
+    truth: 'alibi',
+    rent: 'invoice',
+    bee: 'buzz',
+    milk: 'cow',
+    fireworks: 'rockets',
+    walk: 'busback',
+    holiday: 'alarmclock',
+    call: 'booking',
+    loaf: 'tesco',
+    hinge: 'swiping',
+    oils: 'headache',
+  }
+  const heardThought = new Set()
+  function story(id, host, tapped = false) {
+    const alternate = alternatives[id]
+    const thought = alternate && !heardThought.has(id)
+    if (!speak(thought ? alternate : id, host, tapped)) return
+    if (thought) heardThought.add(id)
+    else heardThought.delete(id)
   }
 
   // Reuse the same media element for consecutive scenes on mobile browsers.
@@ -108,20 +187,27 @@
     })
   }
   player.onplaying = () => {
-    if (!line || line.caption || player.paused) return
-    const [quote, date] = lines[line.id]
+    if (!player.paused) showCaption()
+  }
+  function showCaption() {
+    if (!line || line.caption) return
+    const joke = thoughts[line.id]
+    const [quote, date] = lines[line.id] || []
     const caption = document.createElement('span')
-    caption.className = 'voice-caption'
-    const label = document.createElement('strong')
-    label.textContent = 'AI voice'
-    caption.append(label)
+    caption.className = joke ? 'voice-caption thought' : 'voice-caption'
+    if (joke) {
+      const description = document.createElement('span')
+      description.className = 'sr-only'
+      description.textContent = 'Imagined thought. '
+      caption.append(description)
+    }
     if (date) {
       const context = document.createElement('small')
       context.textContent = date
       caption.append(context)
     }
     const words = document.createElement('span')
-    words.textContent = '“' + quote + '”'
+    words.textContent = joke || '“' + quote + '”'
     caption.append(words)
     line.host.append(caption)
     line.caption = caption
@@ -139,11 +225,17 @@
   player.onerror = () => {
     if (player.error) stopVoice()
   }
-  function speak(id, host) {
+  function speak(id, host, tapped = false) {
     stopVoice()
-    if (!enabled || !host || !lines[id] || document.hidden) return false
-    fade()
+    if (!host || !(lines[id] || thoughts[id]) || document.hidden) return false
+    if (!enabled && !tapped) return false
     line = { id, host }
+    if (!enabled) {
+      showCaption()
+      captionTimer = setTimeout(stopVoice, 4500)
+      return true
+    }
+    fade()
     player.src = 'assets/voice/' + id + '.mp3'
     runVoice()
     return true
@@ -158,7 +250,7 @@
     line.paused = false
     runVoice()
   }
-  window.robVoice = { play: speak, stop: stopVoice, pause: pauseVoice, resume: resumeVoice }
+  window.robVoice = { story, play: speak, stop: stopVoice, pause: pauseVoice, resume: resumeVoice }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopVoice()
   })
@@ -178,7 +270,6 @@
   const observer = new MutationObserver(placeSwitch)
   for (const dialog of document.querySelectorAll('#reader, #museum, #replay'))
     observer.observe(dialog, { attributes: true, attributeFilter: ['open'] })
-  observer.observe(document.querySelector('#page'), { childList: true })
 
   function update() {
     button.hidden = false
@@ -257,7 +348,7 @@
     'click',
     (e) => {
       const target = e.target.closest('button, a')
-      if (!target || target === button || target.disabled || e.ctrlKey || e.metaKey || e.shiftKey) return
+      if (!target || target === button || target.matches('.hear-rob') || target.disabled || e.ctrlKey || e.metaKey || e.shiftKey) return
       if (
         target.matches(
           '.spot, .tile, .country-box, #flight-pin, [href="#museum"], .exhibit-pin, [href="#derby"]',

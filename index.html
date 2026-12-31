@@ -13,15 +13,15 @@
 
     <link rel="preload" href="assets/england.svg?v=2" as="image" />
     <link rel="stylesheet" href="style.css?v=13" />
-    <script src="stories.js?v=13" defer></script>
-    <script src="sounds.js?v=14" defer></script>
-    <link rel="stylesheet" href="reports.css?v=14" />
+    <script src="stories.js?v=15" defer></script>
+    <script src="sounds.js?v=15" defer></script>
+    <link rel="stylesheet" href="reports.css?v=15" />
     <link rel="stylesheet" href="features.css?v=13" />
     <link rel="stylesheet" href="museum.css?v=13" />
-    <script src="scenes.js?v=14" defer></script>
+    <script src="scenes.js?v=15" defer></script>
     <script src="derby.js?v=14" defer></script>
-    <script src="museum.js?v=14" defer></script>
-    <script src="app.js?v=14" defer></script>
+    <script src="museum.js?v=15" defer></script>
+    <script src="app.js?v=15" defer></script>
     <script src="timeline.js?v=13" defer></script>
     <script src="opening.js?v=13" defer></script>
   </head>
@@ -65,6 +65,8 @@
           <circle cx="12" cy="12" r="9.5" />
           <path d="M12 11v5.5M12 7.5v.2" stroke-width="2.6" />
         </symbol>
+        <symbol id="play-film" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8Z" fill="currentColor" /></symbol>
+        <symbol id="pause-film" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4" /></symbol>
         <symbol id="speaker" viewBox="0 0 24 24">
           <path d="M3 9h4l5-4v14l-5-4H3Z" />
         </symbol>
@@ -336,7 +338,10 @@
         <button id="prev" class="square direction" aria-label="Previous sighting">
           <svg class="icon"><use href="#arrow" /></svg>
         </button>
-        <div id="counter"></div>
+        <div class="scene-controls">
+          <div id="counter"></div>
+          <button class="scene-pause square" type="button" aria-label="Pause animation" hidden></button>
+        </div>
         <button id="next" class="square direction" aria-label="Next sighting">
           <svg class="icon"><use href="#arrow" /></svg>
         </button>
@@ -370,14 +375,18 @@
         Open the map menu to explore the timeline or see the world map. Dates marked “c.” are estimates.
       </p>
       <p>
-        An AI recreation of Rob’s voice reads his messages. Dates on the captions mark quotes from other occasions.
-        Use the speaker button to mute all sound or press M while a story is open.
+        Tap the picture in a sighting to hear Rob again. Some have a second line.
+        The speaker button mutes all sound.
+      </p>
+      <p>
+        ElevenLabs recreates Rob’s voice. Dark captions quote his messages.
+        The thought bubbles are made up for clay Rob.
       </p>
       <p><button id="intro-again">Watch the intro again</button></p>
       <small
         >Map adapted from
         <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>.
-        Illustrations created with AI.</small
+        Clay scenes created with AI.</small
       >
     </dialog>
     <noscript>Please enable JavaScript to explore the illustrated sightings.</noscript>
