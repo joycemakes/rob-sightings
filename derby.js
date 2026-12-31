@@ -4,7 +4,7 @@ const derbyEvents = [
   [
     '17:49',
     'Forty minutes to go',
-    'Rob reckoned Chris would be in Derby in forty minutes. It was Chris’s first visit. Getting him to Derby by train would prove considerably simpler than getting Rob down one street on foot.',
+    'Rob reckoned Chris would be in Derby in forty minutes. Chris was making his first visit. Getting him across the country by train would prove considerably easier than getting Rob down one bloody street.',
     0,
     'wait',
     'Rob scans the platform and checks his phone.',
@@ -12,7 +12,7 @@ const derbyEvents = [
   [
     '18:14',
     'The delay',
-    'Chris let Rob know about the delay and worked out he’d need a taxi. Within six minutes Rob wanted to know where Chris had got off and why. A remarkably thorough investigation into a journey he wasn’t on.',
+    'Chris let Rob know about the delay and sorted out a taxi. Within six minutes Rob wanted to know where Chris had got off and why. The back-seat driver hadn’t even got in the car.',
     0,
     'delay',
     'Chris checks his phone on the train. Rob scowls at his own.',
@@ -20,15 +20,23 @@ const derbyEvents = [
   [
     '18:44',
     'Chris arrives in Derby',
-    'At 18:44 Rob announced there was no sign of Chris. By 18:52 the pair had taken a photograph together. With Chris in town, the evening finally had somebody to organise it.',
+    'At 18:44 Rob announced there was no sign of Chris. By 18:52 they’d had their photograph taken together. Chris had been in Derby for a matter of minutes and was already the most useful man in the picture.',
     0,
     'photo',
     'Chris and Rob pose for a photograph at the station.',
   ],
   [
+    'Before the walk',
+    'Emily’s is shut',
+    'The steakhouse was closed. Rob kept pushing for a kebab chain. A group of friends had put up money for a steak dinner and the tight sod was looking for somewhere to get change.',
+    1,
+    'closed',
+    'Chris checks his phone for another restaurant. Rob folds his arms outside the closed steakhouse.',
+  ],
+  [
     'The walk · 0 min',
-    'One table for two',
-    'Rob was pushing for a kebab chain. Chris found a restaurant ten minutes away and sorted out a table with one phone call. All Rob had to do was walk for ten minutes. He managed five.',
+    'One call should do it',
+    'Chris found Bates at 121 and rang to check they had a table. They did. A ten-minute walk stood between Rob and dinner. Even with food waiting at the other end the idle sod only made it halfway without a stoppage.',
     1,
     'phone',
     'Chris rings ahead while Rob watches.',
@@ -36,7 +44,7 @@ const derbyEvents = [
   [
     'About 5 min',
     'The second call',
-    'Rob wanted Chris to ring again to confirm they were still coming. When Chris quite reasonably declined, Rob stopped walking. Chris made the call. It was the only way to get the obstruction off the pavement.',
+    'Five minutes in, Rob started huffing and sighing. He planted his feet and refused to go any further until Chris rang to confirm they were still coming. Chris obliged, presumably because there was no way he was carrying him.',
     1,
     'call',
     'Rob folds his arms and Chris gets back on the phone.',
@@ -44,15 +52,23 @@ const derbyEvents = [
   [
     'About 10 min',
     'A generous use of “we”',
-    '“Hi, we are the people that called ahead.” Chris handled the introductions. It was sporting of him to include Rob, whose contribution to the booking had been to stand still in the street.',
+    '“Hi, we are the people that called ahead.” Both waitresses laughed. Chris had handled the booking and got Rob moving again. It was generous of him to include the obstruction in “we”.',
     2,
     'welcome',
     'Chris greets the host at the restaurant while Rob hangs back.',
   ],
   [
+    'Inside Bates at 121',
+    'Border control at the bar',
+    'Rob objected to calling it an English restaurant because the woman behind the bar was Spanish. She wasn’t even their waitress. God knows where the silly bastard thought he was eating when she went on her break.',
+    3,
+    'bar',
+    'Rob points a thumb at the bar while Chris looks at the camera.',
+  ],
+  [
     '19:59',
     'Other people’s money',
-    'Rob invited the group to choose his dinner. Anyone voting for the chateaubriand would have to cover the shortfall. Even at the menu stage he was exploring ways of getting somebody else to pay.',
+    'Rob put his dinner to a vote. Anyone choosing chateaubriand was committing to make up the shortfall. Even before the food arrived he’d found a way to charge people for their opinions.',
     3,
     'menu',
     'Rob peers over the menu at Chris.',
@@ -60,7 +76,7 @@ const derbyEvents = [
   [
     '20:03',
     'The duck',
-    'Four minutes later Rob announced he’d got the duck. The chateaubriand had made it as far as a vote. Getting Rob to put his money where his mouth was proved considerably harder than getting the duck in there.',
+    'Four minutes later Rob announced he’d got the duck. Getting him to put his money where his mouth was had proved considerably harder than getting the duck in there.',
     3,
     'duck',
     'Rob beams over a plate of duck beside Chris and his steak.',
@@ -68,7 +84,7 @@ const derbyEvents = [
   [
     'Throughout dinner',
     'Rob goes on Hinge',
-    'Chris had sorted out a table for two. Rob spent the meal swiping on Hinge instead of talking to him. Presumably he was looking for somebody to go out for dinner with.',
+    'Chris had travelled to Derby. Rob sat opposite him swiping on Hinge. Somewhere nearby a woman was wondering what it would be like to have dinner with Rob. Chris could have saved her the train fare.',
     3,
     'hinge',
     'Rob swipes on his phone. Chris gives the camera a knowing look.',
@@ -76,23 +92,23 @@ const derbyEvents = [
   [
     'At the table',
     'The bread bore',
-    'Chris explained that restaurants often buy their bread in. That settled the matter for everyone except Rob, who kept trying to trace this particular loaf back to Tesco.',
+    'Rob repeatedly suggested the bread was from Tesco. Chris explained that restaurants often buy it in. A remarkable fuss about the quality of the baking from a man who’d been lobbying for a chain kebab.',
     3,
     'loaf',
     'Rob inspects a slice of bread and brandishes it at Chris.',
   ],
   [
     '20:15',
-    'One Coke each',
-    'Chris had a Coke and picked up the tab for Rob’s as well. A small courtesy between friends. We can put a fairly precise figure on what it would have cost Rob to return the gesture.',
+    'The off-brand Coke',
+    'Chris bought Rob a Coke. Rob complained that it was off-brand. His first instinct on being bought a drink was to explain how he might have been bought a better one.',
     3,
     'cola',
     'Rob drinks his Coke through a straw.',
   ],
   [
     '20:58',
-    'A further update',
-    'Rob reported that his feet had got a bit hot and he’d cooled them off in the restaurant. That was the update. At 20:58 on a Friday night he thought people needed it.',
+    'An update on both feet',
+    'Rob reported that his feet had got hot and he’d cooled them off in the restaurant. All evening Chris had struggled to compete with Rob’s phone for his attention. Now he was behind both feet.',
     3,
     'feet',
     'Two brown shoes fidget below the table.',
@@ -100,7 +116,7 @@ const derbyEvents = [
   [
     'The bill',
     'The disputed 137½p',
-    'Rob wanted the bill itemised over half a portion of peas. His remarkable eye for detail deserted him at the line for his own Coke. Chris paid.',
+    'Rob wanted the bill itemised to avoid paying half of Chris’s £2.75 peas. The tight bastard could spot 137½p at forty paces. He somehow missed the entire Coke Chris had bought him.',
     4,
     'dinner',
     'Rob points at the peas. Chris rolls his eyes.',
@@ -108,7 +124,7 @@ const derbyEvents = [
   [
     'Leaving the restaurant',
     'The seed oil diagnosis',
-    'On the way out, Rob complained of a headache and blamed seed oils, which he normally avoids. Chris had just sat through the bread inquiry and an itemised audit of his peas. Rob had the headache.',
+    'Rob left complaining of a headache, which he blamed on seed oils. Chris had spent the evening listening to Rob investigate a slice of bread and dispute half a portion of peas. How the hell did Rob end up with the headache?',
     5,
     'oils',
     'Rob puts a hand to his temple outside the restaurant. Chris looks on.',
@@ -116,7 +132,7 @@ const derbyEvents = [
   [
     '21:59',
     'Back at the hotel',
-    'By the time Rob got back to his hotel, Chris had sorted out dinner and treated him to a drink. Rob had successfully defended his personal fortune against half a ramekin of peas.',
+    'Rob was back at the hotel. Chris had arranged dinner and treated him to a drink. Rob’s great achievement of the evening was the successful defence of his personal fortune against half a ramekin of peas.',
     5,
     'hotel',
     'Rob yawns on the edge of the hotel bed.',
@@ -124,7 +140,7 @@ const derbyEvents = [
   [
     '11 July · 10:32',
     'A statement is due',
-    'Someone had put up money for the dinner. Rob announced that once he was settled in Manchester he’d make a statement about it. He’d issued a statement about issuing a statement.',
+    'The following morning Rob announced that he’d make a statement about the dinner funds once he was settled in Manchester. The pompous sod had issued a statement about issuing a statement.',
     5,
     'promise',
     'Rob taps his phone with great solemnity.',
@@ -132,10 +148,18 @@ const derbyEvents = [
   [
     '11 July · 22:12',
     'An unsuitable recipient',
-    'Rob declared the restaurant unworthy of the dinner bursary. He’d keep it in PayPal for a better occasion or send it back. A close shave. The dinner money had very nearly been spent on dinner.',
+    'Eleven hours and forty minutes later, Rob declared the restaurant unworthy of the money. He’d keep it in PayPal for a better occasion or return it. Having let Chris pay his share, Rob had the cheek to complain about Chris.',
     5,
     'bursary',
     'Rob hugs his wallet, with a final glimpse of the bill and the Coke.',
+  ],
+  [
+    '28 July · Poll result',
+    'The worst dinner offence',
+    'Spending the entire dinner swiping on Hinge won five of the ten votes. Rob had finally found five people who could agree on what he was like over dinner. A pity he couldn’t put it on his profile.',
+    5,
+    'ballot',
+    'Ballot papers fall into a box as Rob looks up briefly from his phone.',
   ],
 ]
 const stops = [
@@ -269,7 +293,7 @@ function startReplay() {
       `<button data-stop="${i}" title="${when} · ${what}" aria-label="${when}, ${what}"></button>`,
   )
   $('#replay-body').innerHTML = `
-    <div class="dinner-head"><div class="ref">10 to 11 July 2026</div><h2 id="replay-title">The Derby dinner</h2><a href="#museum" class="open-museum">${icon('museum-icon')}Museum</a></div>
+    <div class="dinner-head"><div class="ref">10 July 2026</div><h2 id="replay-title">The Derby dinner</h2><a href="#museum" class="open-museum">${icon('museum-icon')}Museum</a></div>
     <div class="replay-scroll">
       <div class="plan-col">
         <div id="shot"></div>${plan()}

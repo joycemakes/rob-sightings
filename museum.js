@@ -4,7 +4,7 @@ const exhibits = [
   ['Phone', 'hinge', 70.3, 43, 'The Hinge session'],
   ['Bread', 'loaf', 15.4, 73, 'The Tesco enquiry'],
   ['Duck', 'duck', 82.5, 66, 'The winning dish'],
-  ['Coke', 'cola', 40.8, 62, 'Two drinks, one payer'],
+  ['Coke', 'cola', 40.8, 62, 'The off-brand Coke'],
   ['Peas', 'dinner', 50.6, 79.5, 'Half a portion'],
   ['Receipt', 'bursary', 71.5, 84.3, 'The final reckoning'],
   ['Exit', 'oils', 93, 21.5, 'The seed oil diagnosis'],

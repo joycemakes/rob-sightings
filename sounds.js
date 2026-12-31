@@ -73,7 +73,6 @@
     shoes: ['Today’s a ‘cool your dogs in the bathroom sink’ kinda day.', '22 Jun 2026'],
     period: ['I got the period mixed up and missed it.'],
     north: ['Feels odd being in the North.'],
-    alarm: ['I wouldn’t mind a Bakewell tart or three.'],
     rebate: ['I think we might just top up the steak with the sixteen pound eighty-two rebate I’m going to get from my late train.'],
     fireworks: ['They’re setting fireworks off in Manchester for a quarter-final victory.'],
     tiramisu: ['They have slamming tiramisu at the pizza place I go to in Exeter.'],
@@ -117,6 +116,9 @@
 
   // The clay character's imaginary thoughts have a separate visual treatment.
   const thoughts = {
+    closed: 'There’s a kebab place round the corner. We could save an absolute fortune of somebody else’s money.',
+    bar: 'If I go behind the bar, does it become an American diner?',
+    ballot: 'How do I swipe left on the result?',
     phone: 'Ask if they do collection. As in, can they come and collect me?',
     welcome: 'I’m the ‘we’. He did the ringing.',
     swiping: 'I’ve put ‘good listener’. What did you say, Chris?',
