@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="reports.css?v=5" />
     <script src="scenes.js?v=8" defer></script>
     <script src="derby.js?v=8" defer></script>
-    <script src="app.js?v=9" defer></script>
+    <script src="app.js?v=10" defer></script>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" class="sprites" aria-hidden="true">
@@ -202,6 +202,7 @@
           <div id="world-labels" aria-hidden="true"></div>
           <div id="regional" hidden>
             <img id="local-coast" alt="" draggable="false" />
+            <svg id="coast-labels" width="100%" height="100%" aria-hidden="true" style="position:relative" font-family="Trebuchet MS,Arial,sans-serif" font-weight="bold" font-size="15" fill="#385a4e"></svg>
           </div>
           <div id="places"></div>
         </div>
@@ -240,11 +241,11 @@
           <div id="preview" hidden></div>
         </aside>
         <button id="us-inset" class="country-box" aria-label="Zoom to the USA East Coast">
-          <img alt="" width="130" height="105" src="assets/usa.svg" />
+          <img alt="" width="130" height="105" src="assets/usa.svg?v=2" />
           <span>USA<svg class="icon"><use href="#arrow" /></svg></span>
         </button>
         <button id="inset" class="country-box" aria-label="Zoom to Australia">
-          <img alt="" width="130" height="105" src="assets/australia.svg" />
+          <img alt="" width="130" height="105" src="assets/australia.svg?v=2" />
           <span>Australia<svg class="icon"><use href="#arrow" /></svg></span>
         </button>
         <div class="hint">

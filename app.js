@@ -173,8 +173,104 @@ const regions = [
   return { label, x, y }
 })
 const destinations = {
-  USA: { title: 'US East Coast', pin: 'New Jersey', file: 'east-coast', point: [0, 0] },
-  Australia: { title: 'Australia', pin: 'Tasmania', file: 'australia-region', point: [188, 260] },
+  USA: {
+    title: 'US East Coast',
+    pin: 'New Jersey',
+    file: 'east-coast',
+    point: [0, 0],
+    labels: [
+      ['New York', 21, -31, 57, 6],
+      ['Philadelphia', -20, 5, -63, 15],
+      ['Boston', 127, -109, 12, -9],
+      ['Washington DC', -88, 54, -24, 45],
+      ['Baltimore', -72, 36, -52, 18],
+      ['Providence', 115, -83, 25, 1],
+      ['Pittsburgh', -194, -18, 8, -15],
+      ['Raleigh', -145, 201, 10, 10],
+      ['Toronto', -172, -169, 10, -8],
+      ['USA', -165, -108],
+      ['Atlantic Ocean', 142, 128],
+    ],
+  },
+  Australia: {
+    title: 'Australia',
+    pin: 'Tasmania',
+    file: 'australia-region',
+    point: [188, 260],
+    labels: [
+      ['Melbourne', 164, 184, -76, 19],
+      ['Sydney', 258, 117, 12, -10],
+      ['Brisbane', 285, 8, 14, 1],
+      ['Darwin', -47, -247, -12, -10],
+      ['Perth', -272, 84, 9, 20],
+      ['Adelaide', 69, 135, -13, -14],
+      ['Alice Springs', -2, -56, 0, 20],
+      ['AUSTRALIA', -67, 76],
+      ['Indian Ocean', -234, 212],
+    ],
+  },
+}
+// Keep type legible while the coast scales, allowing labels to move to the other side of a city.
+let coastLabels = []
+function prepareLabels(area) {
+  const layer = $('#coast-labels')
+  layer.replaceChildren()
+  coastLabels = area.labels.map(([name, x, y, dx, dy]) => {
+    const node = document.createElementNS(layer.namespaceURI, 'g')
+    const city = dx !== undefined
+    const style = city
+      ? 'paint-order="stroke" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"'
+      : name.endsWith('Ocean')
+        ? 'fill="#368bb0" font-style="italic" font-size="17"'
+        : 'fill="#508859" letter-spacing="3" font-size="19"'
+    if (city)
+      node.innerHTML =
+        '<path stroke="#587879" stroke-dasharray="3 3"/><circle fill="#425b59" stroke="white" stroke-width="2" r="3.6"/>'
+    node.insertAdjacentHTML('beforeend', '<text dominant-baseline="central" ' + style + '></text>')
+    const label = node.lastElementChild
+    label.textContent = name
+    layer.append(node)
+    return { node, label, x, y, dx, dy, city, width: label.getComputedTextLength() }
+  })
+}
+function placeLabels(left, top, w, h, pinX, pinY, size) {
+  const k = clamp(scale, 0.81, 1.24)
+  const boxes = [
+    [pinX - 1.1 * size, pinY - 1.24 * size, pinX + 1.1 * size, pinY + 0.7 * size],
+    [0, 0, w < 640 ? 245 : 380, w < 640 ? 72 : 98],
+    [w - (w < 640 ? 60 : 110), 0, w, 185],
+  ]
+  for (const { node, label, x, y, dx, dy, city, width } of coastLabels) {
+    const px = left + x * scale,
+      py = top + y * scale
+    node.style.display = 'none'
+    if (px < 4 || px > w - 4 || py < 4 || py > h - 4) continue
+    const options = city
+      ? [
+          [dx, dy],
+          [-dx, dy],
+          [-9, -17],
+          [9, -17],
+          [0, 18],
+        ]
+      : [[0, 0]]
+    for (const [a, b] of options) {
+      const tx = a + (Math.sign(a) * width) / 2
+      const l = px + (tx - width / 2) * k - 4,
+        r = l + width * k + 8
+      const t = py + b * k - 12 * k,
+        bottom = t + 24 * k
+      if (l < 4 || r > w - 4 || t < 4 || bottom > h - 4) continue
+      if (boxes.some(([x1, y1, x2, y2]) => l < x2 && r > x1 && t < y2 && bottom > y1)) continue
+      boxes.push([l, t, r, bottom])
+      node.style.display = ''
+      node.setAttribute('transform', 'translate(' + px + ' ' + py + ') scale(' + k + ')')
+      if (city) node.firstChild.setAttribute('d', 'M0 0L' + a + ' ' + b)
+      label.setAttribute('x', tx - width / 2)
+      label.setAttribute('y', b)
+      break
+    }
+  }
 }
 let destination = null
 function visit(place) {
@@ -189,7 +285,8 @@ function visit(place) {
   shiftX = shiftY = 0
   zoom = zoomTarget = 1
   if (area) {
-    $('#local-coast').src = 'assets/' + area.file + '.svg'
+    $('#local-coast').src = 'assets/' + area.file + '.svg?v=2'
+    prepareLabels(area)
     $('#region-heading').textContent = area.title
     $('#region-count').textContent = byPlace(place).length + ' sightings'
   }
@@ -208,7 +305,7 @@ function renderDestination(w, h) {
   const us = destination === 'USA'
   const mobile = w < 640
   const k = us
-    ? Math.max(w / 1900, Math.min(w / 505, (h - 100) / 540))
+    ? Math.max(w / 1220, Math.min(w / 505, (h - 100) / 540))
     : Math.min((w - 26) / 700, (h - 126) / 610)
   const base = Math.max(0.31, k)
   const top = mobile ? 65 : 28
@@ -217,8 +314,9 @@ function renderDestination(w, h) {
   scale = base * zoom
   shiftX = clamp(shiftX, -0.44 * w, 0.44 * w)
   shiftY = clamp(shiftY, -0.44 * h, 0.44 * h)
-  const left = cx - px * base * (zoom - 1) + shiftX
-  const y = cy - py * base * (zoom - 1) + shiftY
+  const offset = base * (1 - (zoom - 1) / 1.6)
+  const left = cx - px * (scale - offset) + shiftX
+  const y = cy - py * (scale - offset) + shiftY
   $('#local-coast').style.transform =
     'translate(' + left + 'px,' + y + 'px) scale(' + scale + ') translate(-50%, -50%)'
   const p = pins.find((p) => p.place === destination)
@@ -229,7 +327,9 @@ function renderDestination(w, h) {
   p.node.querySelector('button').tabIndex = 0
   p.node.querySelector('button').setAttribute('aria-label', 'Open ' + destination + ' sightings')
   p.lead.style.display = 'none'
-  $('#places').style.setProperty('--size', clamp(w / 16, 46, 74) + 'px')
+  const pinSize = clamp(w / 16, 46, 74)
+  $('#places').style.setProperty('--size', pinSize + 'px')
+  placeLabels(left, y, w, h, left + px * scale, y + py * scale, pinSize)
   $('#zoom-in').disabled = zoom >= 2.6
   $('#zoom-out').disabled = zoom <= 1
   $('#world-view').title = 'Show the world'
