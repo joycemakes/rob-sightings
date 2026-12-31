@@ -45,7 +45,7 @@ function peek(place) {
     s.text.match(/^.{38,104}?[.!?](?= |$)/)?.[0] || s.text.slice(0, 95).replace(/\s+\S*$/, '') + '…'
   preview.innerHTML =
     '<div class="preview-top"><img class="preview-image" src="' +
-    art(s) +
+    (animations[s.id] ? 'assets/films/' + s.id + '.webp' : art(s)) +
     '" alt=""></div>' +
     '<div class="preview-copy">' +
     point(s.place, list.length > 1 ? list.length + ' sightings' : '') +
@@ -510,6 +510,14 @@ function drawGallery() {
     }
 }
 function picture(s, lazy = false) {
+  if (lazy && filter === 'Animated' && animations[s.id])
+    return (
+      '<div class="picture"><img src="assets/films/' +
+      s.id +
+      '.webp" loading="lazy" alt="' +
+      attr(animations[s.id]) +
+      '"></div>'
+    )
   const pos =
     s.panel == null
       ? ''
@@ -551,6 +559,7 @@ function getList() {
     : stories
 }
 function showStory(s) {
+  $('.stage video')?.pause()
   current = stories.indexOf(s)
   const list = getList()
   document.title = s.title + ' | Rob Sightings'
@@ -561,7 +570,7 @@ function showStory(s) {
   const cta = derby
     ? '<a href="#derby" class="reconstruct">' +
       icon('receipt') +
-      'Reconstruct the dinner' +
+      'Watch the Derby dinner' +
       icon('arrow') +
       '</a>'
     : ''
@@ -590,30 +599,7 @@ function showStory(s) {
     '</div><dl class="facts">' +
     rows +
     '</dl>'
-  if (scene) {
-    const toggle = $('.scene-toggle'),
-      pause = $('.scene-pause')
-    let play = !reducedMotion.matches,
-      still = reducedMotion.matches
-    function change() {
-      $('.stage .picture').hidden = !still
-      $('.stage .motion').hidden = still
-      $('.stage').classList.toggle('paused', !play)
-      toggle.textContent = still ? 'Play animation' : 'View illustration'
-      pause.hidden = still
-      pause.textContent = play ? 'Pause' : 'Resume'
-    }
-    toggle.onclick = () => {
-      still = !still
-      play = !still
-      change()
-    }
-    pause.onclick = () => {
-      play = !play
-      change()
-    }
-    change()
-  }
+  if (scene) mountReportFilm()
   const label = list === stories ? 'Archive' : history.state?.group || (filter === 'All' ? 'Results' : filter)
   $('#counter').innerHTML =
     '<span>' + label + ' · ' + (list.indexOf(s) + 1) + ' of ' + list.length + '</span>'
@@ -649,6 +635,7 @@ function router() {
   unpeek()
   const hash = location.hash.substring(1)
   if (hash === 'derby') {
+    $('.stage video')?.pause()
     document.title = 'The Derby dinner | Rob Sightings'
     if (!replay.open) startReplay()
     return
@@ -681,6 +668,7 @@ function router() {
   if (s) showStory(s)
   else {
     current = -1
+    $('.stage video')?.pause()
     if (reader.open) reader.close()
     document.title = all ? 'All sightings | Rob Sightings' : 'Rob Sightings'
   }
@@ -726,6 +714,9 @@ document.querySelectorAll('.random').forEach(
       openStory(s)
     }),
 )
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) $('.stage video')?.pause()
+})
 registerReplay()
 window.addEventListener('hashchange', router)
 window.addEventListener('resize', layout)
