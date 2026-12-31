@@ -148,6 +148,8 @@ const stops = [
 ]
 let stageIndex = 0
 let running = false
+let sceneSpoken = false
+let pausedByUser = false
 let fallbackTimer = 0
 function plan() {
   const links = stops.map(
@@ -177,8 +179,14 @@ function updateButtons() {
   $('#pause-shot').textContent = film.paused ? 'Play scene' : 'Pause scene'
   $('#pause-shot').hidden = running || !$('#route-map').hidden || !!film.error
 }
-function stopPlayback() {
-  window.robVoice?.stop()
+function voiceScene() {
+  if (!sceneSpoken) sceneSpoken = window.robVoice?.play(derbyEvents[stageIndex][4], $('#shot'))
+  else window.robVoice?.resume()
+}
+function stopPlayback(pause = false) {
+  pausedByUser = pause === true
+  if (pausedByUser) window.robVoice?.pause()
+  else window.robVoice?.stop()
   clearTimeout(fallbackTimer)
   running = false
   const film = $('#shot video')
@@ -211,7 +219,9 @@ function showPlan(show) {
   $('#show-plan').innerHTML = icon(show ? 'eye' : 'map') + (show ? 'Back to scene' : 'Explore route')
   updateButtons()
 }
-function displayEvent(index) {
+function displayEvent(index, speak = true) {
+  sceneSpoken = false
+  pausedByUser = false
   stageIndex = Math.max(0, Math.min(derbyEvents.length - 1, index))
   const [when, what, details, zone, clip, alt] = derbyEvents[stageIndex]
   $('#shot video')?.pause()
@@ -246,7 +256,7 @@ function displayEvent(index) {
   showPlan(false)
   $('.replay-scroll').scrollTop = 0
   if (running || !reducedMotion.matches) playFilm()
-  window.robVoice?.play(clip, $('#shot'))
+  if (speak) voiceScene()
 }
 function jumpTo(index) {
   stopPlayback()
@@ -295,15 +305,19 @@ function startReplay() {
   $('#later').onclick = () => jumpTo(stageIndex + 1)
   $('#show-plan').onclick = () => showPlan($('#route-map').hidden)
   $('#pause-shot').onclick = () => {
-    if ($('#shot video').paused) playFilm()
-    else stopPlayback()
+    if (!$('#shot video').paused) return stopPlayback(true)
+    playFilm()
+    voiceScene()
   }
   $('#run-replay').onclick = () => {
-    if (running) return stopPlayback()
+    if (running) return stopPlayback(true)
     running = true
-    if (stageIndex === derbyEvents.length - 1) return displayEvent(0)
+    if (stageIndex === derbyEvents.length - 1 && !pausedByUser) return displayEvent(0)
     showPlan(false)
+    if (!pausedByUser) $('#shot video').currentTime = 0
+    pausedByUser = false
     playFilm()
+    voiceScene()
   }
   replay.querySelectorAll('[data-stop]').forEach((btn, i) => (btn.onclick = () => jumpTo(i)))
   replay.querySelectorAll('[data-zone]').forEach(
@@ -314,7 +328,7 @@ function startReplay() {
       }),
   )
   replay.showModal()
-  displayEvent(0)
+  displayEvent(0, false)
 }
 function leaveReplay() {
   stopPlayback()
@@ -331,9 +345,10 @@ function registerReplay() {
     unpeek()
     history.pushState({ reconstruction: true }, '', '#derby')
     router()
+    voiceScene()
   })
   $('#replay .exit').onclick = leaveReplay
-  replay.addEventListener('close', stopPlayback)
+  replay.addEventListener('close', () => stopPlayback())
   replay.oncancel = (e) => {
     e.preventDefault()
     leaveReplay()

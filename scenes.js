@@ -64,6 +64,14 @@ function mountReportFilm(story) {
     toggle.parentElement.hidden = true
   }
   toggle.onclick = () => show(!film.hidden)
-  pause.onclick = () => (film.paused ? play() : film.pause())
+  pause.onclick = () => {
+    if (film.paused) {
+      play()
+      window.robVoice?.resume()
+    } else {
+      film.pause()
+      window.robVoice?.pause()
+    }
+  }
   show(reducedMotion.matches)
 }

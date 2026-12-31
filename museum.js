@@ -45,7 +45,15 @@ function inspectExhibit(i, speak = true) {
   const play = () => video.play().catch(sync)
   video.onpause = video.onplay = sync
   video.onerror = () => (pause.hidden = true)
-  pause.onclick = () => (video.paused ? play() : video.pause())
+  pause.onclick = () => {
+    if (video.paused) {
+      play()
+      window.robVoice?.resume()
+    } else {
+      video.pause()
+      window.robVoice?.pause()
+    }
+  }
   sync()
   if (!reducedMotion.matches) play()
   for (const button of room.querySelectorAll('[data-exhibit]')) {
@@ -53,7 +61,9 @@ function inspectExhibit(i, speak = true) {
     button.setAttribute('aria-pressed', String(n === i))
     button.classList.toggle('inspected', viewedExhibits.has(n))
   }
-  if (speak) window.robVoice?.play(key, body.querySelector('.exhibit-media'))
+  // These objects have a second quote to discover away from the film.
+  const voice = { duck: 'steak', dinner: 'money', bursary: 'receipt' }[key] || key
+  if (speak) window.robVoice?.play(voice, body)
   $('#next-exhibit').innerHTML = 'Next exhibit ' + icon('arrow')
   $('#exhibit-status').textContent =
     viewedExhibits.size === exhibits.length
@@ -102,6 +112,7 @@ function openMuseum() {
     if (replay.open) return leaveMuseum()
     history.replaceState(history.state?.museum ? { reconstruction: true } : null, '', '#derby')
     router()
+    voiceScene()
   }
   room.querySelector('.exit').onclick = leaveMuseum
   room.onkeydown = (e) => {

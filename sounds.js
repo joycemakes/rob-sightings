@@ -40,59 +40,145 @@
     /* Storage can be unavailable in a private tab. */
   }
 
-  // A single spoken line can play at a time. Only explicit navigation starts it.
+  // Dates distinguish remarks from other occasions from messages sent during dinner.
   const lines = {
-    network: 'I drink espressos, slowly.',
-    duck: 'I got the duck.',
-    rooster: 'Diamonds are made under this sort of pressure.',
-    keys: 'The nice bit.',
-    clerk: 'He tolerated me.',
-    feet: 'Feet got a bit hot, so cooled them off in the restaurant.',
+    wait: ['Forty minutes till Chris is here.'],
+    delay: ['From where? Why have you gotten off the train?'],
+    photo: ['Eighteen forty-four and no sign of Chris.'],
+    call: ['We’ll book and everything.', 'On the next dinner · 13 Jul 2026'],
+    menu: ['But if you chose chateaubriand, you’re agreeing to top us up to afford it.'],
+    hinge: ['Funniest Hinge profile I think I’ve ever seen.', '18 Dec 2025'],
+    loaf: ['I started eating bread again to save time cooking.', '14 Jul 2025'],
+    cola: ['I have entirely cut out Coca-Cola.', '26 Aug 2025'],
+    dinner: ['One of the things I miss about America is generosity amongst friends.', '30 Apr 2026'],
+    oils: ['I don’t think I need to start eating seed oils.', '16 Jul 2026'],
+    hotel: ['I’m back in the hotel.'],
+    promise: ['I’ll be making a statement on the use of funds allocated to me.'],
+    bursary: ['So I’m going to keep the funds in PayPal.'],
+    receipt: ['The funds are still locked in my PayPal.', '13 Jul 2026'],
+    steak: ['There is no chateaubriand.'],
+    money: ['Free money.', '10 Jul 2026 · 17:59'],
+    heathrow: ['Every three months.'],
+    salt: ['I don’t understand how anyone can achieve recommended salt intake. It’s so low.', '10 Oct 2025'],
+    bank: ['I’ve only ever turned down two jobs.'],
+    bus: ['First person on it. Wanted to see the countryside.'],
+    truth: ['I’m too lazy to lie.'],
+    polling: ['This was before the poop shower incident.'],
+    flight: ['I once slept the first thirteen hours of a sixteen-hour flight from L.A. to Melbourne.'],
+    taco: ['Double scoop of every meat, double cheese sauce, double cheese, double guacamole.'],
+    shoes: ['Today’s a ‘cool your dogs in the bathroom sink’ kinda day.', '22 Jun 2026'],
+    period: ['I got the period mixed up and missed it.'],
+    north: ['Feels odd being in the North.'],
+    alarm: ['I wouldn’t mind a Bakewell tart or three.'],
+    rebate: ['I think we might just top up the steak with the sixteen pound eighty-two rebate I’m going to get from my late train.'],
+    fireworks: ['They’re setting fireworks off in Manchester for a quarter-final victory.'],
+    tiramisu: ['They have slamming tiramisu at the pizza place I go to in Exeter.'],
+    train: ['Missed my interview. Got the train, first one of the day. It broke down. Missed the connection.'],
+    cleanup: ['I could clean up Exeter in seventy-two hours if I was given the chance.'],
+    bee: ['I watched a bee on the bus today. I felt sad for it.'],
+    cool: ['So today, all but one period, I just sat in the detention room.'],
+    heat: ['I won. I WON!'],
+    aurora: ['I once saw the southern lights very faintly in Tasmania.'],
+    sign: ['Do I just treat this like any other birth and put it into one of those sign generators?'],
+    sandwich: ['Problem is, I get sleepy from the carbs.'],
+    network: ['I drink espressos, slowly.'],
+    duck: ['I got the duck.'],
+    rooster: ['Diamonds are made under this sort of pressure.'],
+    keys: ['The nice bit.'],
+    clerk: ['He tolerated me.'],
+    feet: ['Feet got a bit hot, so cooled them off in the restaurant.'],
   }
-  let speaking, caption, captionTimer
+
+  // Reuse the same media element for consecutive scenes on mobile browsers.
+  const player = document.createElement('audio')
+  let line, captionTimer
   function stopVoice() {
     clearTimeout(captionTimer)
-    caption?.remove()
-    caption = null
-    if (!speaking) return
-    const player = speaking
-    speaking = null
+    if (!line) return
+    line.caption?.remove()
+    line = null
     player.pause()
     player.removeAttribute('src')
     player.load()
   }
+  function runVoice() {
+    const current = line
+    player.play().catch(() => {
+      if (line === current && !current.paused) stopVoice()
+    })
+  }
+  player.onplaying = () => {
+    if (!line || line.caption || player.paused) return
+    const [quote, date] = lines[line.id]
+    const caption = document.createElement('span')
+    caption.className = 'voice-caption'
+    const label = document.createElement('strong')
+    label.textContent = 'AI voice'
+    caption.append(label)
+    if (date) {
+      const context = document.createElement('small')
+      context.textContent = date
+      caption.append(context)
+    }
+    const words = document.createElement('span')
+    words.textContent = '“' + quote + '”'
+    caption.append(words)
+    line.host.append(caption)
+    line.caption = caption
+    if (line.host.id === 'museum-display') {
+      const room = line.host.closest('dialog')
+      const overflow = caption.getBoundingClientRect().bottom - room.getBoundingClientRect().bottom
+      if (overflow > 0) room.scrollTop += overflow + 12
+    }
+  }
+  player.onended = () => {
+    if (!line || !player.ended) return
+    line.finished = true
+    if (line.host.id !== 'museum-display') captionTimer = setTimeout(stopVoice, 1100)
+  }
+  player.onerror = () => {
+    if (player.error) stopVoice()
+  }
   function speak(id, host) {
     stopVoice()
-    if (!enabled || !host || !lines[id] || document.hidden) return
+    if (!enabled || !host || !lines[id] || document.hidden) return false
     fade()
-    const player = document.createElement('audio')
-    speaking = player
-    player.onplaying = () => {
-      if (player !== speaking || caption) return
-      caption = document.createElement('span')
-      caption.className = 'voice-caption'
-      const label = document.createElement('strong')
-      label.textContent = 'AI voice'
-      caption.append(label, '“' + lines[id] + '”')
-      host.append(caption)
-    }
-    player.onended = () => {
-      if (player !== speaking) return
-      speaking = null
-      captionTimer = setTimeout(stopVoice, 1000)
-    }
-    const silent = () => {
-      if (player === speaking) stopVoice()
-    }
-    player.onerror = silent
+    line = { id, host }
     player.src = 'assets/voice/' + id + '.mp3'
-    player.play().catch(silent)
+    runVoice()
+    return true
   }
-  window.robVoice = { play: speak, stop: stopVoice }
+  function pauseVoice() {
+    if (!line || line.finished) return
+    line.paused = true
+    player.pause()
+  }
+  function resumeVoice() {
+    if (!line?.paused || !enabled || document.hidden) return
+    line.paused = false
+    runVoice()
+  }
+  window.robVoice = { play: speak, stop: stopVoice, pause: pauseVoice, resume: resumeVoice }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopVoice()
   })
   window.addEventListener('pagehide', stopVoice)
+
+  // Use the existing speaker switch inside the active dialog.
+  const anchor = document.querySelector('#menu-toggle')
+  function placeSwitch() {
+    const target =
+      document.querySelector('#museum[open] .museum-footer') ||
+      document.querySelector('#replay[open] .film-tools') ||
+      document.querySelector('#reader[open] .scene-controls')
+    if (target) {
+      if (button.parentNode !== target) target.insertBefore(button, target.lastElementChild)
+    } else if (button.parentNode !== anchor.parentNode) anchor.before(button)
+  }
+  const observer = new MutationObserver(placeSwitch)
+  for (const dialog of document.querySelectorAll('#reader, #museum, #replay'))
+    observer.observe(dialog, { attributes: true, attributeFilter: ['open'] })
+  observer.observe(document.querySelector('#page'), { childList: true })
 
   function update() {
     button.hidden = false

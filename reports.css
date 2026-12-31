@@ -160,24 +160,122 @@
   margin-right: 6px;
   white-space: nowrap;
 }
+.voice-caption small {
+  color: #e0edff;
+  font-size: 11px;
+  font-weight: 800;
+}
+.voice-caption small + span {
+  display: block;
+}
+dialog #sounds {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  font-size: 16px;
+  padding: 0;
+  margin: 0;
+  background: var(--pale);
+  color: #204fba;
+  border-radius: 50%;
+}
+.scene-controls #sounds,
+.film-tools #sounds {
+  order: 1;
+}
+.scene-controls #sounds {
+  margin-left: auto;
+}
+.film-tools #pause-shot {
+  margin-left: auto;
+}
+@media (min-width: 761px) {
+  #museum-display:has(.exhibit-media) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  #museum-display .exhibit-media,
+  #museum-display .voice-caption {
+    grid-area: 1/1;
+  }
+  #museum-display .voice-caption {
+    position: relative;
+    align-self: end;
+    justify-self: center;
+    left: auto;
+    bottom: 7px;
+    transform: none;
+    max-width: calc(100% - 85px);
+    padding: 5px 9px;
+    font-size: 13px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  #museum-display .voice-caption {
+    max-width: calc(100% - 54px);
+    justify-self: start;
+    left: 6px;
+    font-size: 12px;
+    padding: 4px 6px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #museum-display .exhibit-media video {
+    height: auto;
+    aspect-ratio: 1.65;
+  }
+  #reader .stage {
+    max-width: calc(141dvh - 186px);
+    margin-inline: auto;
+    border-radius: 12px;
+  }
+  #replay #shot,
+  #replay .plan {
+    max-width: max(199px, 141dvh - 281px);
+    margin-inline: auto;
+  }
+  dialog .voice-caption {
+    bottom: 4px;
+    max-width: calc(100% - 8px);
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+}
 @media (max-width: 760px) {
   .voice-caption {
     font-size: 13px;
     padding: 5px 9px;
   }
-  .exhibit-media .voice-caption {
-    left: 0;
-    bottom: 0;
+  #museum-display .voice-caption {
+    position: static;
     transform: none;
-    width: calc(100% - 33px);
-    border-radius: 0 8px 0 0;
-    font-size: 11px;
-    padding: 3px;
-  }
-  .exhibit-media .voice-caption strong {
     display: block;
-    font-size: 10px;
-    margin: 0;
+    clear: both;
+    max-width: 100%;
+    width: auto;
+    border-radius: 0;
+    font-size: 12px;
+    padding: 5px 9px;
+  }
+}
+@media (max-width: 375px) {
+  dialog #sounds {
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+  }
+  .scene-controls,
+  .film-tools {
+    gap: 4px;
+  }
+  .scene-controls .scene-toggle,
+  .scene-controls .scene-pause {
+    padding-inline: 8px;
+  }
+  #museum-film .icon,
+  #next-exhibit .icon {
+    display: none;
   }
 }
 .stage {
